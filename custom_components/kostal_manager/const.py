@@ -1,10 +1,10 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): fca108f6a9ac20a8aa39568a1f13080e269305d817d22c66350739e871d91271
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): d26db182ca0c201aba4cb380de4608c9e35c372755f29eaba571d64475bfde18
 """Konstanten für den Kostal Manager."""
 from __future__ import annotations
 
 DOMAIN = "kostal_manager"
-VERSION = "1.0.0b2"
-GITHUB_REPO = "Meine-smarte-Welt/kostal_manager"  # Vorschlag, vor Veröffentlichung bestätigen
+VERSION = "1.1.0"
+GITHUB_REPO = "Meine-smarte-Welt/kostal_manager"
 KOSTAL_DOMAIN = "kostal_plenticore"
 CARD_FILE = "kostal-manager-card.js"
 PANEL_FILE = "kostal-manager-panel.js"
@@ -16,8 +16,9 @@ URL_BASE = f"/{DOMAIN}_files"
 CONF_KOSTAL_ENTRY = "kostal_entry_id"
 CONF_STRINGS = "strings"
 CONF_BATTERY_INPUT = "battery_input"
-CONF_EXPERIMENTAL = "experimental_enabled"
-CONF_EXP_PREFIX = "exp_"
+# Alte Schalter (bis 1.0.0b2). Seit 1.1.0 ohne Wirkung: Experimentelles ist immer aktiv
+# (Regelwerk 0.5). Gespeicherte Werte bleiben unangetastet und lösen keinen Fehler aus.
+LEGACY_EXPERIMENTAL_KEYS = ("experimental_enabled", "exp_efficiency", "exp_history7", "exp_panel")
 CONF_KSEM_HOST = "ksem_host"
 CONF_KSEM_PORT = "ksem_port"
 CONF_KSEM_UNIT = "ksem_unit"
@@ -32,7 +33,14 @@ MIN_KSEM_INTERVAL = 5
 
 FLUSH_DELAY = 0.5
 
-# Experimentelle Funktionen (Registry, schlüsselgleich zur Karte)
+# Links für Einrichtung, Optionen und Karte (Regelwerk 0.6, 0.13)
+LINK_YOUTUBE = "https://www.youtube.com/@meinesmartewelt?sub_confirmation=1"
+LINK_LINKTREE = "https://meinesmartewelt.de/linktree"
+LINK_FEEDBACK = "https://feedback.meinesmartewelt.de/"
+LINK_PLACEHOLDERS = {"youtube": LINK_YOUTUBE, "linktree": LINK_LINKTREE, "feedback": LINK_FEEDBACK}
+
+# Experimentelle Funktionen (Registry, schlüsselgleich zur Karte und zu EXPERIMENTELL.md).
+# Alle sind immer aktiv und werden nur gekennzeichnet.
 EXPERIMENTAL_FEATURES: dict[str, dict[str, str]] = {
     "efficiency": {"since": "1.0.0b1", "icon": "mdi:percent-circle"},
     "history7": {"since": "1.0.0b1", "icon": "mdi:chart-bar"},

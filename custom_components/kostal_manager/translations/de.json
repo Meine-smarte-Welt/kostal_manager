@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Kostal Manager",
-        "description": "Wähle die Kostal-Plenticore-Konfiguration, auf der der Manager aufbaut.",
+        "description": "Wähle die Kostal-Plenticore-Konfiguration, auf der der Manager aufbaut.\n\nGefällt dir der Kostal Manager? [YouTube abonnieren]({youtube}) · [Unterstützen]({linktree}) · [Rückmeldung oder Wunsch]({feedback}). Alles bleibt ohne Abo nutzbar.",
         "data": {
           "kostal_entry_id": "Kostal-Plenticore-Konfiguration"
         }
       },
       "strings": {
         "title": "Strings festlegen",
-        "description": "Gefundene Kostal-Entitäten: {found}. Wähle die PV-Strings, die in Karte und Summen zählen. Der Batterie-Eingang wird nie als PV-String gerechnet.",
+        "description": "Gefundene Kostal-Entitäten: {found}. Wähle die PV-Strings, die in Karte und Summen zählen. Der Batterie-Eingang wird nie als PV-String gerechnet.\n\nGefällt dir der Kostal Manager? [YouTube abonnieren]({youtube}) · [Unterstützen]({linktree}) · [Rückmeldung oder Wunsch]({feedback}). Alles bleibt ohne Abo nutzbar.",
         "data": {
           "strings": "PV-Strings",
           "battery_input": "Eingang der Batterie"
@@ -36,7 +36,7 @@
     "step": {
       "init": {
         "title": "Strings",
-        "description": "Version {version} · Update: {update_info}",
+        "description": "Version {version} · Update: {update_info}\n\nGefällt dir der Kostal Manager? [YouTube abonnieren]({youtube}) · [Unterstützen]({linktree}) · [Rückmeldung oder Wunsch]({feedback}). Alles bleibt ohne Abo nutzbar.",
         "data": {
           "strings": "PV-Strings",
           "battery_input": "Eingang der Batterie"
@@ -50,16 +50,6 @@
           "ksem_port": "KSEM Modbus-Port (unverschlüsselt: 502)",
           "ksem_unit": "KSEM Modbus-Unit-ID",
           "ksem_interval": "KSEM Abfrageintervall"
-        }
-      },
-      "experimental": {
-        "title": "Experimentelle Funktionen",
-        "description": "Diese Funktionen sind ungeprüft und standardmäßig aus. Sie erscheinen nur, wenn der Hauptschalter und der jeweilige Schalter an sind.",
-        "data": {
-          "experimental_enabled": "Experimentelle Funktionen anzeigen",
-          "exp_efficiency": "Geschätzter Batteriewirkungsgrad",
-          "exp_history7": "7-Tage-Balkendiagramm in der Statistik",
-          "exp_panel": "Eigene Seite in der Seitenleiste"
         }
       }
     }

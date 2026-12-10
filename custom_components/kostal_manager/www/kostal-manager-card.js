@@ -1,12 +1,13 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 826ab92938f9c3198f96fc9aff1de4880d5a6197e8e705c6c516c4b45b7e5779
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 332153deebdb057aed0ab77078dc6c5fc038598e6c5e4dcae716fa2fce74d143
 /* Kostal Manager Card – Meine smarte Welt */
-const CARD_VERSION = "1.0.0b2";
+const CARD_VERSION = "1.1.0";
 /* Symbol wird wie die Karte aus dem Ordner /kostal_manager_files/ ausgeliefert (const.py: URL_BASE) */
 const ICON_URL = "/kostal_manager_files/kostal-manager-icon.png";
 const CARD_TAG = "kostal-manager-card";
 const EDITOR_TAG = "kostal-manager-card-editor";
 const WS = "kostal_manager";
 const RELEASES_URL = "https://github.com/Meine-smarte-Welt/kostal_manager/releases";
+const PROJEKT = "kostal_manager";
 
 /* ---------- Registry: Kategorien (an einer Stelle) ---------- */
 const TAB_ORDER = ["overview", "strings", "battery", "stats", "ksem", "settings"];
@@ -18,12 +19,19 @@ const TAB_META = {
   ksem: { icon: "mdi:meter-electric", label: "tab_ksem" },
   settings: { icon: "mdi:cog", label: "tab_settings" },
 };
-/* Experimentelle Funktionen – schlüsselgleich zu const.py (EXPERIMENTAL_FEATURES) */
-const EXPERIMENTAL = {
-  efficiency: { since: "1.0.0b1", icon: "mdi:percent-circle", label: "exp_efficiency" },
-  history7: { since: "1.0.0b1", icon: "mdi:chart-bar", label: "exp_history7" },
-  panel: { since: "1.0.0b1", icon: "mdi:view-dashboard", label: "exp_panel" },
-};
+/* Experimentelle Funktionen – schlüsselgleich zu const.py (EXPERIMENTAL_FEATURES) und EXPERIMENTELL.md.
+   Alle sind immer aktiv (Regelwerk 0.5) und stehen vollständig in der Kategorie „Einstellungen“ (0.10). */
+const EXPERIMENTAL = [
+  { key: "efficiency", since: "1.0.0b1", icon: "mdi:percent-circle",
+    gruppe: { de: "Statistik", en: "Statistics", nl: "Statistiek" },
+    label: { de: "Batteriewirkungsgrad (geschätzt, auch als Sensor)", en: "Battery efficiency (estimated, also as a sensor)", nl: "Batterijrendement (geschat, ook als sensor)" } },
+  { key: "history7", since: "1.0.0b1", icon: "mdi:chart-bar",
+    gruppe: { de: "Statistik", en: "Statistics", nl: "Statistiek" },
+    label: { de: "7-Tage-Balkendiagramm", en: "7-day bar chart", nl: "Staafdiagram van 7 dagen" } },
+  { key: "panel", since: "1.0.0b1", icon: "mdi:view-dashboard",
+    gruppe: { de: "Darstellung", en: "Display", nl: "Weergave" },
+    label: { de: "Eigene Seite „Kostal Manager“ in der Seitenleiste", en: "Own “Kostal Manager” page in the sidebar", nl: "Eigen pagina „Kostal Manager” in de zijbalk" } },
+];
 const CATEGORY_ICON_COLOR_KEYS = Object.fromEntries(TAB_ORDER.map((k) => [k, `color_icon_${k}`]));
 
 /* ---------- Farben ---------- */
@@ -51,10 +59,8 @@ const I18N = {
   de: {
     tab_overview: "Übersicht", tab_strings: "Strings", tab_battery: "Batterie", tab_stats: "Statistik",
     tab_ksem: "KSEM", tab_settings: "Einstellungen",
-    exp_efficiency: "Batteriewirkungsgrad (geschätzt)", exp_history7: "7-Tage-Balkendiagramm", exp_panel: "Eigene Seite in der Seitenleiste",
     h7_title: "Letzte 7 Tage", h7_none: "Für das Diagramm fehlen Energiezähler. Aktiviere die Kostal-Sensoren (Einstellungen).", h7_empty: "Noch keine Verlaufsdaten für diesen Wert.", h7_loading: "Lade Verlauf …", h7_error: "Verlauf konnte nicht geladen werden.",
     h7_solar: "Solar", h7_home: "Verbrauch", h7_grid_in: "Netzbezug", h7_grid_out: "Einspeisung", h7_ksem_in: "KSEM Bezug", h7_ksem_out: "KSEM Einspeisung", h7_sum: "Summe", h7_avg: "Ø pro Tag",
-    experimental: "Experimentell", experimental_hint: "Ungeprüft. Noch nicht an echter Hardware bestätigt.",
     loading: "Lade Daten …", err_not_found: "Kostal Manager ist nicht eingerichtet.", err_conn: "Keine Verbindung zum Backend.",
     no_data: "Noch keine Werte. Die Sensoren der Kostal-Integration sind meist deaktiviert.",
     enable_sensors: "Deaktivierte Sensoren aktivieren", enable_confirm: "Wirklich aktivieren?", enabled_n: "{n} Sensoren aktiviert. Die Werte erscheinen nach dem nächsten Abruf.",
@@ -86,17 +92,15 @@ const I18N = {
     plant_settings: "Anlageneinstellungen", plant_hint: "Diese Werte liefert die Kostal-Integration nur etwa alle 5 Minuten.",
     battery_min_soc: "Minimaler Ladestand", battery_min_home_consumption: "Min. Hausverbrauch für Entladung", battery_strategy: "Automatische Batteriestrategie",
     save: "Speichern", saved: "Gespeichert", failed: "Fehlgeschlagen", settings_none: "Keine Anlageneinstellungen verfügbar.",
-    experimental_group: "Experimentelle Funktionen", exp_off_hint: "Aktivieren in den Optionen der Integration und im Karteneditor.",
+    display: "Darstellung", display_hint: "Ändern: Dashboard bearbeiten → Karte bearbeiten (Kategorien, Darstellung). Gilt nur für diese Karte.", shown: "angezeigt", hidden: "ausgeblendet", zoom: "Zoom", stats_period: "Standardzeitraum Statistik", start_tab: "Starttab", feedback: "Rückmeldung und Wunsch",
     events: "Ereignisse", events_none: "Keine Ereignisse seit dem Laden.", close: "Schließen", read_only: "Nur Lesen",
     admin_only: "Nur Administratoren können das ändern.",
   },
   en: {
     tab_overview: "Overview", tab_strings: "Strings", tab_battery: "Battery", tab_stats: "Statistics",
     tab_ksem: "KSEM", tab_settings: "Settings",
-    exp_efficiency: "Battery efficiency (estimated)", exp_history7: "7-day bar chart", exp_panel: "Own page in the sidebar",
     h7_title: "Last 7 days", h7_none: "The chart needs energy counters. Enable the Kostal sensors (Settings).", h7_empty: "No history yet for this value.", h7_loading: "Loading history …", h7_error: "History could not be loaded.",
     h7_solar: "Solar", h7_home: "Consumption", h7_grid_in: "Grid import", h7_grid_out: "Feed-in", h7_ksem_in: "KSEM import", h7_ksem_out: "KSEM feed-in", h7_sum: "Total", h7_avg: "Avg. per day",
-    experimental: "Experimental", experimental_hint: "Untested. Not yet confirmed on real hardware.",
     loading: "Loading data …", err_not_found: "Kostal Manager is not set up.", err_conn: "No connection to the backend.",
     no_data: "No values yet. The sensors of the Kostal integration are usually disabled.",
     enable_sensors: "Enable disabled sensors", enable_confirm: "Really enable?", enabled_n: "{n} sensors enabled. Values appear after the next poll.",
@@ -128,17 +132,15 @@ const I18N = {
     plant_settings: "Plant settings", plant_hint: "The Kostal integration only updates these values about every 5 minutes.",
     battery_min_soc: "Minimum state of charge", battery_min_home_consumption: "Min. home consumption for discharge", battery_strategy: "Automatic battery strategy",
     save: "Save", saved: "Saved", failed: "Failed", settings_none: "No plant settings available.",
-    experimental_group: "Experimental features", exp_off_hint: "Enable in the integration options and in the card editor.",
+    display: "Display", display_hint: "Change: edit dashboard → edit card (categories, display). Applies to this card only.", shown: "shown", hidden: "hidden", zoom: "Zoom", stats_period: "Default statistics period", start_tab: "Start tab", feedback: "Feedback and requests",
     events: "Events", events_none: "No events since loading.", close: "Close", read_only: "Read only",
     admin_only: "Only administrators can change this.",
   },
   nl: {
     tab_overview: "Overzicht", tab_strings: "Strings", tab_battery: "Batterij", tab_stats: "Statistiek",
     tab_ksem: "KSEM", tab_settings: "Instellingen",
-    exp_efficiency: "Batterijrendement (geschat)", exp_history7: "Staafdiagram van 7 dagen", exp_panel: "Eigen pagina in de zijbalk",
     h7_title: "Laatste 7 dagen", h7_none: "Voor het diagram ontbreken energietellers. Schakel de Kostal-sensoren in (Instellingen).", h7_empty: "Nog geen verloop voor deze waarde.", h7_loading: "Verloop laden …", h7_error: "Verloop kon niet worden geladen.",
     h7_solar: "Zon", h7_home: "Verbruik", h7_grid_in: "Netafname", h7_grid_out: "Teruglevering", h7_ksem_in: "KSEM afname", h7_ksem_out: "KSEM teruglevering", h7_sum: "Totaal", h7_avg: "Gem. per dag",
-    experimental: "Experimenteel", experimental_hint: "Niet getest. Nog niet bevestigd op echte hardware.",
     loading: "Gegevens laden …", err_not_found: "Kostal Manager is niet ingesteld.", err_conn: "Geen verbinding met de backend.",
     no_data: "Nog geen waarden. De sensoren van de Kostal-integratie zijn meestal uitgeschakeld.",
     enable_sensors: "Uitgeschakelde sensoren inschakelen", enable_confirm: "Echt inschakelen?", enabled_n: "{n} sensoren ingeschakeld. Waarden verschijnen na de volgende poll.",
@@ -170,7 +172,7 @@ const I18N = {
     plant_settings: "Installatie-instellingen", plant_hint: "De Kostal-integratie ververst deze waarden slechts ongeveer elke 5 minuten.",
     battery_min_soc: "Minimale laadtoestand", battery_min_home_consumption: "Min. huisverbruik voor ontladen", battery_strategy: "Automatische batterijstrategie",
     save: "Opslaan", saved: "Opgeslagen", failed: "Mislukt", settings_none: "Geen installatie-instellingen beschikbaar.",
-    experimental_group: "Experimentele functies", exp_off_hint: "Inschakelen in de opties van de integratie en in de kaarteditor.",
+    display: "Weergave", display_hint: "Wijzigen: dashboard bewerken → kaart bewerken (categorieën, weergave). Geldt alleen voor deze kaart.", shown: "getoond", hidden: "verborgen", zoom: "Zoom", stats_period: "Standaardperiode statistiek", start_tab: "Starttabblad", feedback: "Feedback en wensen",
     events: "Gebeurtenissen", events_none: "Geen gebeurtenissen sinds laden.", close: "Sluiten", read_only: "Alleen lezen",
     admin_only: "Alleen beheerders kunnen dit wijzigen.",
   },
@@ -197,13 +199,283 @@ function num(o) {
   return o && o.ok !== false && typeof o.v === "number" && Number.isFinite(o.v) ? o.v : null;
 }
 
+/* ---------- Rückmeldung und „Meine smarte Welt“ ----------
+   Aus 14_Vorlage-Rueckmeldung-Karte.md (4.6.0) übernommen. Ergänzt bzw. angepasst sind nur:
+   - niederländische Texte und Sprachwahl de/nl/en (Design-Master Abschnitt 9),
+   - YouTube-Link mit Abo-Bestätigung und „Unterstützen“ (Linktree) im Bereich „Meine smarte Welt“ (Regelwerk 0.13),
+   - Rückmelde-Haken onSent/onClosed und Vermerk „Rückmeldung gegeben“ in der Liste (Regelwerk 0.11),
+   - kein „export“, weil der Code in der Karte steht.
+   mswMarke({art: 'experimentell'|'neu', projekt, version, funktion, hass}) liefert das Badge. Beim Darüberfahren
+   (am Handy beim Antippen, mit der Tastatur beim Fokus) werden daraus grüner Haken und rotes Kreuz.
+   mswEinstellungen({projekt, version, hass, funktionen}) liefert „Rückmeldung“, „Wunsch“, die Liste aller experimentellen
+   Funktionen und den Bereich „Meine smarte Welt“. Kreuz, Rückmeldung und Wunsch öffnen feedback.meinesmartewelt.de in
+   einem Fenster. Die Seite wird erst nach einem Klick geladen, gesendet wird erst mit „Absenden“. */
+const MSW_ZIEL = 'https://feedback.meinesmartewelt.de/';
+const MSW_TICKETS = 'https://meinesmartewelt.de/meine-tickets';
+const MSW_UNTERSTUETZEN = 'https://meinesmartewelt.de/linktree';
+// Symbole aus Home Assistant (Material Design Icons). Für TikTok gibt es dort keines, deshalb die Note.
+const MSW_KANAELE = [
+  ['YouTube', 'mdi:youtube', 'https://www.youtube.com/@meinesmartewelt?sub_confirmation=1'],
+  ['Facebook', 'mdi:facebook', 'https://www.facebook.com/meinesmartewelt'],
+  ['Instagram', 'mdi:instagram', 'https://www.instagram.com/meinesmartewelt'],
+  ['TikTok', 'mdi:music-note', 'https://www.tiktok.com/@meinesmartewelt'],
+  ['GitHub', 'mdi:github', 'https://github.com/meine-smarte-welt'],
+  ['Blog', 'mdi:web', 'https://meinesmartewelt.de']];
+const MSW_TEXTE = {
+  de: {neu: 'Neu', experimentell: 'Experimentell', ok: 'Funktioniert bei mir', fehler: 'Fehler melden',
+    okTitel: 'Funktion als getestet melden?', fehlerTitel: 'Fehler melden', wunschTitel: 'Dein Wunsch', meldungTitel: 'Deine Rückmeldung',
+    gesendet: 'Das wird an meinesmartewelt.de gesendet:',
+    senden: 'Senden', abbrechen: 'Abbrechen', schliessen: 'Schließen', danke: 'Danke, angekommen.',
+    weg: 'Senden nicht möglich.', formular: 'Im Browser öffnen', rueck: 'Rückmeldung geben', wunsch: 'Wunsch vorschlagen',
+    hilfe: 'Individuelle Hilfe: meine Tickets', folgen: 'Folgen unterstützt meine Arbeit.', unterstuetzen: 'Unterstützen',
+    liste: 'Experimentelle Funktionen', bitte: 'Mit der Maus über „Experimentell“ fahren (am Handy antippen): ✓ funktioniert, ✕ Fehler.',
+    keine: 'Aktuell gibt es keine experimentellen Funktionen.', gegeben: 'Rückmeldung gegeben'},
+  en: {neu: 'New', experimentell: 'Experimental', ok: 'Works for me', fehler: 'Report a problem',
+    okTitel: 'Report this feature as tested?', fehlerTitel: 'What happened?', wunschTitel: 'Your wish', meldungTitel: 'Your feedback',
+    gesendet: 'This will be sent to meinesmartewelt.de:',
+    senden: 'Send', abbrechen: 'Cancel', schliessen: 'Close', danke: 'Thank you, received.',
+    weg: 'Could not send.', formular: 'Open in browser', rueck: 'Give feedback', wunsch: 'Request a feature',
+    hilfe: 'Individual help: my tickets', folgen: 'Following supports my work.', unterstuetzen: 'Support',
+    liste: 'Experimental features', bitte: 'Hover over “Experimental” (tap on a phone): ✓ works, ✕ problem.',
+    keine: 'There are no experimental features at the moment.', gegeben: 'Feedback given'},
+  nl: {neu: 'Nieuw', experimentell: 'Experimenteel', ok: 'Werkt bij mij', fehler: 'Probleem melden',
+    okTitel: 'Functie als getest melden?', fehlerTitel: 'Probleem melden', wunschTitel: 'Jouw wens', meldungTitel: 'Jouw feedback',
+    gesendet: 'Dit wordt naar meinesmartewelt.de gestuurd:',
+    senden: 'Versturen', abbrechen: 'Annuleren', schliessen: 'Sluiten', danke: 'Bedankt, ontvangen.',
+    weg: 'Versturen niet mogelijk.', formular: 'In browser openen', rueck: 'Feedback geven', wunsch: 'Wens voorstellen',
+    hilfe: 'Persoonlijke hulp: mijn tickets', folgen: 'Volgen steunt mijn werk.', unterstuetzen: 'Steunen',
+    liste: 'Experimentele functies', bitte: 'Beweeg over „Experimenteel” (tik op de telefoon): ✓ werkt, ✕ probleem.',
+    keine: 'Er zijn op dit moment geen experimentele functies.', gegeben: 'Feedback gegeven'}};
+const mswSprache = hass => ['de', 'nl'].find(l => String(hass?.language || '').startsWith(l)) || 'en';
+const mswText = hass => MSW_TEXTE[mswSprache(hass)];
+
+const MSW_STIL = `
+.msw-marke{display:inline-flex;position:relative;align-items:center;justify-content:center;min-width:96px;min-height:24px;white-space:nowrap}
+.msw-badge{font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;background:#ed8c2a;color:#1a231c}
+.msw-badge.neu{background:#3b6642;color:#fff}
+.msw-knopf{width:24px;height:24px;border-radius:50%;border:1px solid currentColor;background:transparent;cursor:pointer;font-weight:700;line-height:1;padding:0}
+.msw-knopf.ja{color:var(--success-color,#2e7d32);left:calc(50% - 28px)}.msw-knopf.nein{color:var(--error-color,#c62828);left:calc(50% + 4px)}
+.msw-marke>.msw-badge{cursor:pointer}
+.msw-marke>.msw-knopf{position:absolute;top:0;visibility:hidden}
+.msw-marke.offen>.msw-knopf,.msw-marke:has(>:focus-visible)>.msw-knopf{visibility:visible}
+.msw-marke.offen>.msw-badge,.msw-marke:has(>.msw-knopf:focus-visible)>.msw-badge{opacity:0}
+@media (hover:hover) and (pointer:fine){.msw-marke:hover>.msw-knopf{visibility:visible}.msw-marke:hover>.msw-badge{opacity:0;pointer-events:none}}
+.msw-liste{margin-top:12px;border:1px solid var(--divider-color,#ccc);border-radius:8px;padding:8px 12px;flex-basis:100%}
+.msw-liste summary{cursor:pointer;font-weight:700}
+.msw-liste h4{margin:12px 0 2px}
+.msw-zeile{display:flex;align-items:center;gap:8px;padding:4px 0}
+.msw-zeile>span:first-child{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.msw-zeile small{opacity:.6}
+.msw-dialog{border:0;border-radius:12px;padding:20px;width:min(420px,92vw);background:var(--card-background-color,#fff);color:var(--primary-text-color,#212121);white-space:normal;font-weight:400}
+.msw-dialog::backdrop{background:rgba(0,0,0,.5)}
+.msw-fenster{box-sizing:border-box;width:min(660px,96vw);max-width:96vw;padding:12px}
+.msw-fenster iframe{display:block;width:100%;height:min(72vh,820px);border:1px solid var(--divider-color,#ccc);border-radius:8px;background:#fff}
+.msw-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+.msw-welt{margin-top:12px;border:1px solid var(--divider-color,#ccc);border-radius:8px;padding:8px 12px;flex-basis:100%}
+.msw-welt summary{cursor:pointer;font-weight:700}
+.msw-welt p{margin:8px 0 0}
+.msw-welt a{display:inline-flex;align-items:center;gap:6px}
+.msw-welt ha-icon{--mdc-icon-size:20px}
+.msw-dialog pre{white-space:pre-wrap;font-size:12px;opacity:.8}
+.msw-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msw-reihe>button,.msw-reihe>a{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:transparent;color:inherit;cursor:pointer;text-decoration:none}
+.msw-reihe>button.haupt{background:#3b6642;border-color:#3b6642;color:#fff}`;
+
+function mswEl(tag, attrs, ...kinder) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) k.startsWith('on') ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
+  el.append(...kinder.filter(x => x !== null && x !== undefined && x !== false));
+  return el;
+}
+
+const mswUmgebung = hass => hass?.config?.version ? 'Home Assistant ' + hass.config.version : '';
+const mswLink = (ziel, ...inhalt) => mswEl('a', {href: ziel, target: '_blank', rel: 'noopener noreferrer'}, ...inhalt);
+const mswSymbol = name => mswEl('ha-icon', {icon: name, 'aria-hidden': 'true'});
+
+function mswZeigen(huelle, dialog, info) {
+  dialog.addEventListener('cancel', () => setTimeout(() => dialog.remove()));
+  // 0.11: Die Karte zeichnet erst nach dem Schließen neu, damit ein offenes Fenster nicht verschwindet.
+  dialog.addEventListener('close', () => info?.onClosed?.());
+  // Klicks und Tasten bleiben im Fenster, damit Akkordeons darunter nicht umschalten.
+  for (const name of ['click', 'keydown']) dialog.addEventListener(name, e => e.stopPropagation());
+  huelle.append(dialog);
+  dialog.showModal();
+}
+
+/* Adresse der Feedback-Seite mit vorausgefüllten Feldern. */
+function mswAdresse(info, art) {
+  const de = String(info.hass?.language || '').startsWith('de');
+  return MSW_ZIEL + '?' + new URLSearchParams({popup: '1', lang: de ? 'de' : 'en', art, projekt: info.projekt,
+    version: info.version || '', funktion: info.funktion || '', umgebung: mswUmgebung(info.hass), quelle: 'karte'});
+}
+
+/* Rotes Kreuz, Rückmeldung und Wunsch: die Seite selbst in einem Fenster. */
+function mswFenster(huelle, info, art) {
+  const t = mswText(info.hass), adresse = mswAdresse(info, art);
+  const dialog = mswEl('dialog', {class: 'msw-dialog msw-fenster', 'aria-label': t[art + 'Titel']});
+  const zu = () => { dialog.close(); dialog.remove(); };
+  dialog.append(
+    mswEl('div', {class: 'msw-kopf'}, mswEl('span', {}, t[art + 'Titel']),
+      mswEl('div', {class: 'msw-reihe', style: 'margin:0'}, mswEl('button', {type: 'button', onclick: zu}, t.schliessen))),
+    mswEl('iframe', {src: adresse, title: t[art + 'Titel'], referrerpolicy: 'no-referrer',
+      sandbox: 'allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox'}),
+    mswEl('div', {class: 'msw-reihe'}, mswLink(adresse, t.formular), mswLink(MSW_TICKETS, t.hilfe)));
+  // 0.11 (wie FRITZ!Box Netzwerk 2.3.x): Erst das Absenden lädt den Rahmen ein zweites Mal.
+  // Schließen ohne Absenden zählt nicht als Rückmeldung.
+  let ladungen = 0;
+  dialog.querySelector('iframe').addEventListener('load', () => {
+    if (art === 'fehler' && ++ladungen === 2) info.onSent?.(info.funktion);
+  });
+  mswZeigen(huelle, dialog, info);
+}
+
+/* Grüner Haken: kurze Rückfrage, was gesendet wird. */
+function mswBestaetigen(huelle, info) {
+  const t = mswText(info.hass);
+  const daten = {art: 'ok', projekt: info.projekt, version: info.version || '', funktion: info.funktion || '',
+    umgebung: mswUmgebung(info.hass), quelle: 'karte'};
+  const meldung = mswEl('p', {role: 'status'});
+  const dialog = mswEl('dialog', {class: 'msw-dialog'});
+  const zu = () => { dialog.close(); dialog.remove(); };
+  const senden = mswEl('button', {type: 'button', class: 'haupt', onclick: async () => {
+    senden.disabled = true;
+    try {
+      const r = await fetch(MSW_ZIEL, {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...daten, text: ''}), credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!r.ok) throw new Error(String(r.status));
+      info.onSent?.(info.funktion);
+      meldung.textContent = t.danke; senden.remove(); setTimeout(zu, 1500);
+    } catch (e) {
+      senden.disabled = false;
+      meldung.replaceChildren(t.weg + ' ', mswLink(mswAdresse(info, 'ok'), t.formular));
+    }
+  }}, t.senden);
+  const angaben = [daten.projekt, daten.version, daten.funktion, daten.umgebung].filter(Boolean).join('\n');
+  dialog.append(mswEl('h3', {}, t.okTitel), mswEl('p', {}, t.gesendet), mswEl('pre', {}, angaben), meldung,
+    mswEl('div', {class: 'msw-reihe'}, senden, mswEl('button', {type: 'button', onclick: zu}, t.abbrechen)));
+  mswZeigen(huelle, dialog, info);
+}
+
+function mswKnopf(huelle, info, art, klasse, zeichen, titel) {
+  return mswEl('button', {type: 'button', class: klasse, title: titel, 'aria-label': titel,
+    onclick: e => { e.stopPropagation(); e.preventDefault(); (art === 'ok' ? mswBestaetigen : mswFenster)(huelle, info, art); }}, zeichen);
+}
+
+function mswMarke(info) {
+  const t = mswText(info.hass), art = info.art === 'neu' ? 'neu' : 'experimentell';
+  const huelle = mswEl('span', {class: 'msw-marke'}, mswEl('style', {}, MSW_STIL), mswEl('span', {class: 'msw-badge ' + art}, t[art]));
+  huelle.append(mswKnopf(huelle, info, 'ok', 'msw-knopf ja', '✓', t.ok), mswKnopf(huelle, info, 'fehler', 'msw-knopf nein', '✕', t.fehler));
+  mswAufklappen(huelle);
+  return huelle;
+}
+
+/* Antippen und Tastatur: Aus dem Badge werden Haken und Kreuz. Gelauscht wird am ganzen Zeichen, weil manche
+   Handys „hover“ melden und der Klick dann neben dem Badge landet. */
+function mswAufklappen(huelle) {
+  const badge = huelle.querySelector('.msw-badge');
+  badge.setAttribute('role', 'button');
+  badge.setAttribute('tabindex', '0');
+  const auf = e => {
+    if (e.target.closest('.msw-knopf, dialog')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    huelle.getRootNode().querySelectorAll('.msw-marke.offen').forEach(x => x.classList.remove('offen'));
+    huelle.classList.add('offen');
+  };
+  huelle.addEventListener('click', auf);
+  huelle.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') auf(e); });
+  // Nur die Maus schließt beim Verlassen; nach dem Antippen bleiben Haken und Kreuz stehen.
+  huelle.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') huelle.classList.remove('offen'); });
+}
+
+/* Alle experimentellen Funktionen, nach Gruppen, für den Einstellungsbereich. Aufgeklappt.
+   0.11: Jede Zeile trägt data-msw-key; die Karte setzt dort den Vermerk „Rückmeldung gegeben“. */
+function mswExperimentell(info) {
+  const t = mswText(info.hass), sprache = mswSprache(info.hass);
+  const wort = x => typeof x === 'string' ? x : x ? (x[sprache] || x.en || x.de) : '';
+  const alle = info.funktionen || [];
+  const bereich = mswEl('details', {class: 'msw-liste', open: ''},
+    mswEl('summary', {}, t.liste + ' (' + alle.length + ')'), mswEl('p', {}, alle.length ? t.bitte : t.keine));
+  const gruppen = new Map();
+  for (const f of alle) gruppen.set(wort(f.gruppe), [...(gruppen.get(wort(f.gruppe)) || []), f]);
+  for (const [name, liste] of gruppen) {
+    if (name) bereich.append(mswEl('h4', {}, name));
+    for (const f of liste) bereich.append(mswEl('div', {class: 'msw-zeile', 'data-msw-key': f.key},
+      mswEl('span', {}, wort(f.label) || f.key, f.since ? mswEl('small', {}, ' ' + f.since) : null),
+      mswMarke({...info, art: 'experimentell', funktion: f.key})));
+  }
+  bereich.addEventListener('click', e => e.stopPropagation());
+  return bereich;
+}
+
+/* Bereich „Meine smarte Welt“ für den Einstellungsbereich. */
+function mswKanal(info) {
+  const t = mswText(info.hass);
+  const bereich = mswEl('details', {class: 'msw-welt', open: ''}, mswEl('summary', {}, 'Meine smarte Welt'),
+    mswEl('p', {}, t.folgen),
+    mswEl('div', {class: 'msw-reihe'}, ...MSW_KANAELE.map(([name, symbol, ziel]) => mswLink(ziel, mswSymbol(symbol), name))),
+    mswEl('div', {class: 'msw-reihe'}, mswLink(MSW_TICKETS, mswSymbol('mdi:lifebuoy'), t.hilfe),
+      mswLink(MSW_UNTERSTUETZEN, mswSymbol('mdi:heart-outline'), t.unterstuetzen)));
+  bereich.addEventListener('click', e => e.stopPropagation());
+  return bereich;
+}
+
+function mswEinstellungen(info) {
+  const t = mswText(info.hass);
+  const huelle = mswEl('div', {class: 'msw-reihe'}, mswEl('style', {}, MSW_STIL));
+  huelle.append(mswKnopf(huelle, info, 'meldung', '', t.rueck, t.rueck), mswKnopf(huelle, info, 'wunsch', '', t.wunsch, t.wunsch));
+  if (info.funktionen) huelle.append(mswExperimentell(info));
+  huelle.append(mswKanal(info));
+  return huelle;
+}
+
+/* 0.11: Merker „Rückmeldung gegeben“ je Home-Assistant-Benutzer (frontend/user_data, auf allen Geräten),
+   gültig nur für diese Version. Wird von Karte und Seitenleisten-Seite gemeinsam genutzt. */
+const MSW_MERKER_KEY = "kostal_manager_feedback";
+const MswMerker = {
+  _keys: null,
+  _laden: null,
+  _hoerer: new Set(),
+  laden(hass) {
+    if (this._laden) return this._laden;
+    if (!hass || typeof hass.callWS !== "function") return Promise.resolve(new Set());
+    this._laden = this._lesen(hass).then((keys) => { this._keys = keys; this._melden(); return keys; });
+    return this._laden;
+  },
+  _lesen(hass) {
+    return hass.callWS({ type: "frontend/get_user_data", key: MSW_MERKER_KEY })
+      .then((r) => {
+        const v = r && r.value;
+        return new Set(v && v.version === CARD_VERSION && Array.isArray(v.keys) ? v.keys : []);
+      })
+      .catch(() => new Set());
+  },
+  hat(key) { return !!(this._keys && this._keys.has(key)); },
+  alle() { return new Set(this._keys || []); },
+  setzen(hass, key) {
+    if (!key) return;
+    this._keys = this._keys || new Set();
+    this._keys.add(key);
+    this._melden();
+    if (!hass || typeof hass.callWS !== "function") return;
+    // Vor dem Schreiben neu lesen, damit Rückmeldungen von einem zweiten Gerät erhalten bleiben.
+    this._lesen(hass)
+      .then((gelesen) => {
+        gelesen.forEach((k) => this._keys.add(k));
+        return hass.callWS({ type: "frontend/set_user_data", key: MSW_MERKER_KEY, value: { version: CARD_VERSION, keys: [...this._keys] } });
+      })
+      .catch(() => { /* Merker ist Komfort; Fehler ändern nichts an der Rückmeldung selbst */ });
+  },
+  hoeren(fn) { this._hoerer.add(fn); return () => this._hoerer.delete(fn); },
+  _melden() { this._hoerer.forEach((fn) => { try { fn(); } catch (e) { /* ignorieren */ } }); },
+};
+
 const DEFAULTS = {
   title: "Kostal Manager",
   show_title: true,
   default_tab: "overview",
   zoom: 100,
   read_only: false,
-  show_experimental: false,
   stats_period: "day",
   ...Object.fromEntries(TAB_ORDER.map((k) => [`show_${k}`, true])),
 };
@@ -239,7 +511,8 @@ ha-card { padding:12px; overflow:hidden; }
 .banner.info { background:var(--plm-color-live-banner, var(--state-icon-active-color,#03a9f4)); }
 .hint { color:var(--secondary-text-color); font-size:.9em; padding:6px 0; }
 .section-title { font-weight:500; margin:14px 0 6px; display:flex; align-items:center; gap:8px; }
-.exp-badge { font-size:10px; font-weight:600; text-transform:uppercase; padding:1px 6px; border-radius:8px; color:#fff; background:var(--plm-color-warning, var(--warning-color,#ff9800)); letter-spacing:.3px; }
+.msw-slot { display:inline-flex; align-items:center; }
+.msw-slot:empty, .msw-slot[hidden] { display:none; }
 .flow { position:relative; width:100%; max-width:480px; margin:0 auto 8px; aspect-ratio:5/2.7; }
 .flow svg { position:absolute; inset:0; width:100%; height:100%; }
 .flow .line { stroke:var(--divider-color); stroke-width:3; fill:none; vector-effect:non-scaling-stroke; }
@@ -350,13 +623,18 @@ class PlenticoreManagerCard extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first) this._connect();
+    if (first) {
+      this._connect();
+      MswMerker.laden(hass);
+      if (!this._mswAbmelden) this._mswAbmelden = MswMerker.hoeren(() => this._fillMsw());
+    }
     const lang = normLang(hass.language);
     if (lang !== this._lang) { this._lang = lang; this._sig = ""; this._render(); }
   }
 
   connectedCallback() {
     if (this._hass && !this._unsub) this._connect();
+    if (this._hass && !this._mswAbmelden) this._mswAbmelden = MswMerker.hoeren(() => this._fillMsw());
     if (typeof ResizeObserver !== "undefined" && !this._ro) {
       this._ro = new ResizeObserver(() => this._fitTabs());
       this._ro.observe(this);
@@ -364,6 +642,7 @@ class PlenticoreManagerCard extends HTMLElement {
   }
   disconnectedCallback() {
     this._disconnect();
+    if (this._mswAbmelden) { this._mswAbmelden(); this._mswAbmelden = null; }
     if (this._ro) { this._ro.disconnect(); this._ro = null; }
   }
 
@@ -423,9 +702,10 @@ class PlenticoreManagerCard extends HTMLElement {
   }
 
   /* ---------- Sichtbarkeit ---------- */
+  /* Experimentelles ist immer aktiv (Regelwerk 0.5). Eine ältere Integration ohne die Funktion blendet sie aus. */
   _expOn(feature) {
     const e = this._snap && this._snap.experimental;
-    return !!(this._config.show_experimental && e && e.enabled && e.features && e.features[feature] && e.features[feature].enabled);
+    return !!(e && e.features && e.features[feature]);
   }
   _visibleTabs() {
     let tabs = TAB_ORDER.filter((k) => this._config[`show_${k}`] !== false);
@@ -441,6 +721,8 @@ class PlenticoreManagerCard extends HTMLElement {
   /* ---------- Rendern ---------- */
   _render() {
     if (!this.shadowRoot) return;
+    // Ein offenes Rückmeldefenster hängt im Badge: erst nach dem Schließen neu zeichnen.
+    if (this._mswOffen()) { this._mswWartet = true; return; }
     const tabs = this._visibleTabs();
     const tab = this._currentTab(tabs);
     const sig = JSON.stringify([this._snap, this._err, tab, this._popup, this._confirm, this._period, this._lang, this._toast, this._events.length, this._config, this._hist, this._histMetric]);
@@ -463,8 +745,51 @@ class PlenticoreManagerCard extends HTMLElement {
     const zs = zoom !== 100 ? `style="transform:scale(${zoom / 100});width:${10000 / zoom}%"` : "";
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="zoomwrap" ${zs}>${title}${tabsHtml}<div class="content">${body}</div></div></ha-card>${this._popupHtml()}${this._toast ? `<div class="toast ${this._toast.error ? "error" : ""}">${esc(this._toast.text)}</div>` : ""}`;
     this._bind();
+    this._fillMsw();
     this._fitTabs();
     this._restoreUi(keep);
+  }
+
+  /* ---------- Rückmeldung (Regelwerk 0.4 bis 0.13) ---------- */
+  _mswOffen() { return !!(this.shadowRoot && this.shadowRoot.querySelector("dialog[open]")); }
+  _mswInfo(extra) {
+    return {
+      projekt: PROJEKT, version: CARD_VERSION, hass: this._hass, ...extra,
+      onSent: (key) => MswMerker.setzen(this._hass, key),
+      onClosed: () => { if (this._mswWartet) { this._mswWartet = false; this._sig = ""; this._render(); } else this._fillMsw(); },
+    };
+  }
+  /* Badges an den Bedienstellen und den Einstellungsbereich einsetzen. Die Elemente werden einmal erzeugt
+     und wiederverwendet (Vorlage 14, Einbau 3). Nach einer Rückmeldung verschwindet das Badge an der
+     Bedienstelle (0.11); in der Liste bleibt die Funktion mit dem Vermerk „Rückmeldung gegeben“. */
+  _fillMsw() {
+    const root = this.shadowRoot;
+    if (!root || !this._hass) return;
+    const lang = this._lang || "en";
+    if (this._mswLang !== lang) { this._mswLang = lang; this._mswMarken = {}; this._mswBereich = null; }
+    root.querySelectorAll(".msw-slot[data-msw]").forEach((slot) => {
+      const key = slot.dataset.msw;
+      if (MswMerker.hat(key)) {
+        // Ein offenes Fenster hängt im Badge: erst nach dem Schließen ausblenden (onClosed ruft erneut auf).
+        if (slot.querySelector("dialog[open]")) return;
+        slot.hidden = true; slot.replaceChildren(); return;
+      }
+      slot.hidden = false;
+      const marke = this._mswMarken[key] || (this._mswMarken[key] = mswMarke(this._mswInfo({ art: "experimentell", funktion: key })));
+      if (marke.parentNode !== slot) slot.replaceChildren(marke);
+    });
+    const ziel = root.querySelector("[data-msw-settings]");
+    if (ziel) {
+      if (!this._mswBereich) this._mswBereich = mswEinstellungen(this._mswInfo({ funktionen: EXPERIMENTAL }));
+      if (this._mswBereich.parentNode !== ziel) ziel.replaceChildren(this._mswBereich);
+      const t = mswText(this._hass);
+      this._mswBereich.querySelectorAll(".msw-zeile[data-msw-key]").forEach((zeile) => {
+        const vermerk = zeile.querySelector(".msw-gegeben");
+        if (MswMerker.hat(zeile.dataset.mswKey) && !vermerk) {
+          zeile.firstChild.append(mswEl("small", { class: "msw-gegeben" }, " · " + t.gegeben));
+        } else if (!MswMerker.hat(zeile.dataset.mswKey) && vermerk) vermerk.remove();
+      });
+    }
   }
 
   _captureUi() {
@@ -497,7 +822,8 @@ class PlenticoreManagerCard extends HTMLElement {
     return `<details class="settings-accordion ${cls}" data-k="${esc(k)}" ${isOpen ? "open" : ""}><summary class="settings-accordion-summary"><ha-icon icon="${esc(icon)}"></ha-icon><span class="grow">${esc(title)}</span>${meta ? `<span class="meta">${meta}</span>` : ""}</summary><div class="settings-accordion-body">${inner}</div></details>`;
   }
   _line(l, r) { return `<div class="settings-line"><span class="l">${esc(l)}</span><span class="r">${r}</span></div>`; }
-  _expBadge() { return `<span class="exp-badge" title="${esc(this._t("experimental_hint"))}">${esc(this._t("experimental"))}</span>`; }
+  /* Platzhalter für das Badge „Experimentell“ an der Bedienstelle; gefüllt in _fillMsw() */
+  _mswSlot(key) { return `<span class="msw-slot" data-msw="${esc(key)}"></span>`; }
   _tile(k, v, color) { return `<div class="tile"${color ? ` style="--c:${color}"` : ""}><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`; }
   _col(name) { const d = COLOR_CONFIG_KEYS[name]; return `var(${d.cssVar}, ${d.fallback})`; }
 
@@ -638,7 +964,7 @@ class PlenticoreManagerCard extends HTMLElement {
     const eff = this._expOn("efficiency") ? d.battery_efficiency_estimated : null;
     if (bb.length || (eff !== null && eff !== undefined)) {
       const mx = Math.max(...bb.map((x) => x[1]), 0);
-      cards.push(`<div class="card2"><h4><ha-icon icon="mdi:battery-charging"></ha-icon>${esc(this._t("st_battery"))}</h4>${bb.map((x) => this._hbar(x[0], x[1], mx, x[2])).join("")}${eff !== null && eff !== undefined ? `<div class="section-title" style="margin-top:8px">${esc(this._t("st_efficiency"))}${this._expBadge()}</div><div class="settings-line"><span class="l">${esc(this._t("st_efficiency_hint"))}</span><span class="r">${esc(this._fmt(eff, "%"))}</span></div>` : ""}</div>`);
+      cards.push(`<div class="card2"><h4><ha-icon icon="mdi:battery-charging"></ha-icon>${esc(this._t("st_battery"))}</h4>${bb.map((x) => this._hbar(x[0], x[1], mx, x[2])).join("")}${eff !== null && eff !== undefined ? `<div class="section-title" style="margin-top:8px">${esc(this._t("st_efficiency"))}${this._mswSlot("efficiency")}</div><div class="settings-line"><span class="l">${esc(this._t("st_efficiency_hint"))}</span><span class="r">${esc(this._fmt(eff, "%"))}</span></div>` : ""}</div>`);
     }
     const chart = this._expOn("history7") ? this._histChart() : "";
     return `${seg}${cards.length ? cards.join("") : `<div class="hint">${esc(this._t("no_data"))}</div>${this._enableBtn()}`}${chart}`;
@@ -674,7 +1000,7 @@ class PlenticoreManagerCard extends HTMLElement {
   }
   _histChart() {
     const src = this._snap.history, h = this._hist;
-    const head = `<div class="section-title"><ha-icon icon="mdi:chart-bar"></ha-icon>${esc(this._t("h7_title"))}${this._expBadge()}</div>`;
+    const head = `<div class="section-title"><ha-icon icon="mdi:chart-bar"></ha-icon>${esc(this._t("h7_title"))}${this._mswSlot("history7")}</div>`;
     const order = ["solar", "home", "grid_in", "grid_out", "ksem_in", "ksem_out"];
     const avail = order.filter((m) => src && src[m]);
     if (!avail.length) return `${head}<div class="hint">${esc(this._t("h7_none"))}</div>`;
@@ -762,16 +1088,19 @@ class PlenticoreManagerCard extends HTMLElement {
       }
     }
     out.push(this._acd("plant", "mdi:tune", this._t("plant_settings"), keys.length ? String(keys.length) : "", ps, false));
-    // Experimentell (nur sichtbar, wenn in der Karte eingeschaltet)
-    const ex = s.experimental;
-    if (this._config.show_experimental) {
-      let inner = "";
-      if (!ex.enabled) inner = `<div class="hint">${esc(this._t("exp_off_hint"))}</div>`;
-      else for (const [key, f] of Object.entries(ex.features)) inner += this._line(this._t(EXPERIMENTAL[key] ? EXPERIMENTAL[key].label : key), f.enabled ? `<span class="ok">✓</span>` : `<span class="meta">–</span>`);
-      out.push(this._acd("exp", "mdi:flask-outline", this._t("experimental_group"), String(ex.count), inner, false));
-    }
     // Ereignisse
     out.push(this._acd("events", "mdi:history", this._t("events"), String(this._events.length), this._events.length ? this._events.map((e) => this._line(e.t, esc(e.text))).join("") : `<div class="hint">${esc(this._t("events_none"))}</div>`, false));
+    // Darstellung: Kategorien ein/aus und Anzeige (Regelwerk 0.7); geändert wird im Karteneditor
+    const c = this._config;
+    const disp = TAB_ORDER.map((k) => this._line(this._t(TAB_META[k].label), c[`show_${k}`] !== false ? `<span class="ok">${esc(this._t("shown"))}</span>` : `<span class="meta">${esc(this._t("hidden"))}</span>`)).join("") +
+      this._line(this._t("start_tab"), esc(this._t(TAB_META[TAB_ORDER.includes(c.default_tab) ? c.default_tab : "overview"].label))) +
+      this._line(this._t("stats_period"), esc(this._t("p_" + (c.stats_period || "day")))) +
+      this._line(this._t("zoom"), esc(`${Math.min(150, Math.max(50, Number(c.zoom) || 100))} %`)) +
+      this._line(this._t("read_only"), esc(c.read_only ? this._t("yes") : this._t("no"))) +
+      `<div class="hint">${esc(this._t("display_hint"))}</div>`;
+    out.push(this._acd("display", "mdi:palette-outline", this._t("display"), "", disp, false));
+    // Rückmeldung und Wunsch, alle experimentellen Funktionen, „Meine smarte Welt“ (Regelwerk 0.6, 0.9, 0.10, 0.13)
+    out.push(this._acd("feedback", "mdi:message-reply-text-outline", this._t("feedback"), String(EXPERIMENTAL.length), `<div data-msw-settings></div>`, true));
     return out.join("");
   }
 
@@ -878,14 +1207,13 @@ class PlenticoreManagerCardEditor extends HTMLElement {
         { name: "zoom", selector: { number: { min: 50, max: 150, step: 5, mode: "box", unit_of_measurement: "%" } } },
       ] },
       { name: "", type: "expandable", title: "Bearbeiten", flatten: true, schema: [bool("read_only")] },
-      { name: "", type: "expandable", title: "Experimentell", flatten: true, schema: [bool("show_experimental")] },
     ];
     return groups;
   }
   _label(s) {
     const L = {
       title: "Titel", show_title: "Titel anzeigen", default_tab: "Starttab", zoom: "Zoom", read_only: "Nur Lesen (keine Bedienelemente)",
-      stats_period: "Standardzeitraum der Statistik", show_experimental: "Experimentelle Funktionen anzeigen (ungeprüft)",
+      stats_period: "Standardzeitraum der Statistik",
     };
     if (s.name.startsWith("show_") && TAB_META[s.name.slice(5)]) return `Kategorie „${I18N.de[TAB_META[s.name.slice(5)].label]}“ anzeigen`;
     return L[s.name] || s.name;
@@ -954,6 +1282,8 @@ class PlenticoreManagerCardEditor extends HTMLElement {
   _fire(cfg) { this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: cfg }, bubbles: true, composed: true })); }
 }
 
+/* Die Seitenleisten-Seite nutzt dieselben Rückmeldeknöpfe und denselben Merker (kein export nötig). */
+PlenticoreManagerCard.msw = { mswMarke, MswMerker, PROJEKT, CARD_VERSION };
 if (!customElements.get(CARD_TAG)) customElements.define(CARD_TAG, PlenticoreManagerCard);
 if (!customElements.get(EDITOR_TAG)) customElements.define(EDITOR_TAG, PlenticoreManagerCardEditor);
 window.customCards = window.customCards || [];

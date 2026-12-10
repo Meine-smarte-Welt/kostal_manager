@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 91cc387a5ea13943d1e0f5c3b6b5019fde537efc4cab3ce8da49e2035c23fd3b
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 8f3807eecf7c473aba6da1e60c2dc88a7f643497f361515db95d5d25aa963739
 """Einrichtung (Kostal-Konfiguration wählen, Strings festlegen) und Optionen."""
 from __future__ import annotations
 
@@ -19,8 +19,6 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_BATTERY_INPUT,
-    CONF_EXP_PREFIX,
-    CONF_EXPERIMENTAL,
     CONF_KOSTAL_ENTRY,
     CONF_KSEM_HOST,
     CONF_KSEM_INTERVAL,
@@ -33,8 +31,8 @@ from .const import (
     DEFAULT_KSEM_UNIT,
     DEFAULT_STRINGS,
     DOMAIN,
-    EXPERIMENTAL_FEATURES,
     KOSTAL_DOMAIN,
+    LINK_PLACEHOLDERS,
     MIN_KSEM_INTERVAL,
     VERSION,
 )
@@ -129,6 +127,7 @@ class PlentiConfigFlow(ConfigFlow, domain=DOMAIN):
                         )
                     }
                 ),
+                description_placeholders=dict(LINK_PLACEHOLDERS),
             )
         self._kostal_entry_id = user_input[CONF_KOSTAL_ENTRY] if user_input else entries[0].entry_id
         await self.async_set_unique_id(self._kostal_entry_id)
@@ -146,7 +145,7 @@ class PlentiConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="strings",
             data_schema=_strings_schema(preselect, DEFAULT_BATTERY_INPUT),
-            description_placeholders={"found": str(len(mapping))},
+            description_placeholders={"found": str(len(mapping)), **LINK_PLACEHOLDERS},
         )
 
     async def async_step_ksem(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -165,7 +164,11 @@ class PlentiConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class PlentiOptionsFlow(OptionsFlow):
-    """Optionen: Strings, dann Experimentelles."""
+    """Optionen: Strings, dann KSEM.
+
+    Den früheren Schritt „Experimentelle Funktionen“ gibt es seit 1.1.0 nicht mehr:
+    Experimentelles ist immer aktiv (Regelwerk 0.5).
+    """
 
     def __init__(self) -> None:
         self._pending: dict[str, Any] = {}
@@ -196,7 +199,7 @@ class PlentiOptionsFlow(OptionsFlow):
                 list(self._get(CONF_STRINGS, DEFAULT_STRINGS)),
                 int(self._get(CONF_BATTERY_INPUT, DEFAULT_BATTERY_INPUT)),
             ),
-            description_placeholders={"version": VERSION, "update_info": info},
+            description_placeholders={"version": VERSION, "update_info": info, **LINK_PLACEHOLDERS},
         )
 
     async def async_step_ksem(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -204,20 +207,7 @@ class PlentiOptionsFlow(OptionsFlow):
             self._pending.update(_clean_ksem(user_input))
             if CONF_KSEM_HOST not in self._pending:
                 self._pending[CONF_KSEM_HOST] = ""
-            return await self.async_step_experimental()
+            # Alte Schalter (experimental_enabled, exp_*) werden nicht übernommen; sie hatten
+            # seit 1.1.0 keine Wirkung mehr.
+            return self.async_create_entry(title="", data=dict(self._pending))
         return self.async_show_form(step_id="ksem", data_schema=_ksem_schema(self._get))
-
-    async def async_step_experimental(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            data = {**self._pending, **user_input}
-            for key in list(data):
-                if data[key] is None or (data[key] == "" and key != CONF_KSEM_HOST):
-                    data.pop(key)
-            return self.async_create_entry(title="", data=data)
-        schema: dict[Any, Any] = {
-            vol.Required(CONF_EXPERIMENTAL, default=bool(self._get(CONF_EXPERIMENTAL, False))): bool,
-        }
-        for feature in EXPERIMENTAL_FEATURES:
-            schema[vol.Required(CONF_EXP_PREFIX + feature, default=bool(self._get(CONF_EXP_PREFIX + feature, False)))] = bool
-        return self.async_show_form(step_id="experimental", data_schema=vol.Schema(schema), errors=errors)

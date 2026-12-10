@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 52ee927ea303bca44548e94d1003c0cbfa36cd3060189d256149d27a4f7bd68f
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): fc990555f43530a3a85f587fb481b1c46bd8e5c7fd231be4531def7b63151ad8
 """Zentrale Datenhaltung: Zuordnung, Zustände, abgeleitete Werte, KSEM."""
 from __future__ import annotations
 
@@ -15,8 +15,6 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 
 from .const import (
     CONF_BATTERY_INPUT,
-    CONF_EXP_PREFIX,
-    CONF_EXPERIMENTAL,
     CONF_KOSTAL_ENTRY,
     CONF_KSEM_HOST,
     CONF_KSEM_INTERVAL,
@@ -88,17 +86,17 @@ class Manager:
     def battery_input(self) -> int:
         return int(self.opt(CONF_BATTERY_INPUT, DEFAULT_BATTERY_INPUT))
 
-    def experimental_master(self) -> bool:
-        return bool(self.opt(CONF_EXPERIMENTAL, False))
-
     @property
     def ksem_configured(self) -> bool:
         """KSEM ist eine normale Funktion: aktiv, sobald eine Adresse eingetragen ist."""
         return bool(str(self.opt(CONF_KSEM_HOST, "") or "").strip())
 
     def feature_active(self, feature: str) -> bool:
-        """Experimentelle Funktion aktiv? Nur wenn Hauptschalter UND Einzelschalter an sind."""
-        return self.experimental_master() and bool(self.opt(CONF_EXP_PREFIX + feature, False))
+        """Experimentelle Funktionen sind seit 1.1.0 immer aktiv (Regelwerk 0.5).
+
+        Alte Schalter (experimental_enabled, exp_*) werden ignoriert.
+        """
+        return feature in EXPERIMENTAL_FEATURES
 
     # --- Lebenszyklus --------------------------------------------------
     async def async_setup(self) -> None:
@@ -335,7 +333,7 @@ class Manager:
             "ksem": self._ksem_snapshot(),
             "history": self.history_sources(),
             "experimental": {
-                "enabled": self.experimental_master(),
+                "enabled": True,
                 "count": len(EXPERIMENTAL_FEATURES),
                 "features": {
                     k: {**v, "enabled": self.feature_active(k)}

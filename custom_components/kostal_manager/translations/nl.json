@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Kostal Manager",
-        "description": "Kies de Kostal Plenticore-configuratie waarop de manager voortbouwt.",
+        "description": "Kies de Kostal Plenticore-configuratie waarop de manager voortbouwt.\n\nBevalt de Kostal Manager? [Abonneren op YouTube]({youtube}) · [Steunen]({linktree}) · [Feedback of wens]({feedback}). Alles blijft zonder abonnement bruikbaar.",
         "data": {
           "kostal_entry_id": "Kostal Plenticore-configuratie"
         }
       },
       "strings": {
         "title": "Strings kiezen",
-        "description": "Gevonden Kostal-entiteiten: {found}. Kies de PV-strings die in de kaart en de sommen meetellen. De batterij-ingang telt nooit als PV-string.",
+        "description": "Gevonden Kostal-entiteiten: {found}. Kies de PV-strings die in de kaart en de sommen meetellen. De batterij-ingang telt nooit als PV-string.\n\nBevalt de Kostal Manager? [Abonneren op YouTube]({youtube}) · [Steunen]({linktree}) · [Feedback of wens]({feedback}). Alles blijft zonder abonnement bruikbaar.",
         "data": {
           "strings": "PV-strings",
           "battery_input": "Batterij-ingang"
@@ -36,7 +36,7 @@
     "step": {
       "init": {
         "title": "Strings",
-        "description": "Versie {version} · Update: {update_info}",
+        "description": "Versie {version} · Update: {update_info}\n\nBevalt de Kostal Manager? [Abonneren op YouTube]({youtube}) · [Steunen]({linktree}) · [Feedback of wens]({feedback}). Alles blijft zonder abonnement bruikbaar.",
         "data": {
           "strings": "PV-strings",
           "battery_input": "Batterij-ingang"
@@ -50,16 +50,6 @@
           "ksem_port": "KSEM Modbus-poort (onversleuteld: 502)",
           "ksem_unit": "KSEM Modbus-unit-ID",
           "ksem_interval": "KSEM-pollinginterval"
-        }
-      },
-      "experimental": {
-        "title": "Experimentele functies",
-        "description": "Deze functies zijn niet getest en standaard uit. Ze verschijnen alleen als de hoofdschakelaar en de afzonderlijke schakelaar aan staan.",
-        "data": {
-          "experimental_enabled": "Experimentele functies tonen",
-          "exp_efficiency": "Geschat batterijrendement",
-          "exp_history7": "Staafdiagram van 7 dagen in de statistiek",
-          "exp_panel": "Eigen pagina in de zijbalk"
         }
       }
     }
