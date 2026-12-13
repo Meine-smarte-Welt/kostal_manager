@@ -1,9 +1,9 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): d26db182ca0c201aba4cb380de4608c9e35c372755f29eaba571d64475bfde18
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 66f9feaf9334a455da13d03267d58879f687e33b367ae651d8ed4e00af4c4997
 """Konstanten für den Kostal Manager."""
 from __future__ import annotations
 
 DOMAIN = "kostal_manager"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 GITHUB_REPO = "Meine-smarte-Welt/kostal_manager"
 KOSTAL_DOMAIN = "kostal_plenticore"
 CARD_FILE = "kostal-manager-card.js"
@@ -23,6 +23,15 @@ CONF_KSEM_HOST = "ksem_host"
 CONF_KSEM_PORT = "ksem_port"
 CONF_KSEM_UNIT = "ksem_unit"
 CONF_KSEM_INTERVAL = "ksem_interval"
+# Prognose (seit 1.2.0): Quelle, Dämpfung und Zuordnung der Strings zu Dächern bzw. Einträgen
+CONF_FORECAST_SOURCE = "forecast_source"
+CONF_FORECAST_UNDAMPENED = "forecast_undampened"
+CONF_FORECAST_SITE_PREFIX = "forecast_site_"
+CONF_FORECAST_LOW_RATIO = "forecast_low_ratio"   # Prozent der letzten Tage, darunter gilt „morgen wenig Ertrag“
+DEFAULT_FORECAST_LOW_RATIO = 50
+FORECAST_HIGH_RATIO = 130
+FORECAST_BASE_DAYS = 7
+FORECAST_BASE_MIN_DAYS = 3
 
 DEFAULT_STRINGS = [1, 2]
 DEFAULT_BATTERY_INPUT = 3
@@ -32,6 +41,18 @@ DEFAULT_KSEM_INTERVAL = 10
 MIN_KSEM_INTERVAL = 5
 
 FLUSH_DELAY = 0.5
+
+# Prognose-Quellen (Regelwerk: Standard ist „automatisch“, Solcast hat Vorrang vor Forecast.Solar)
+SOLCAST_DOMAIN = "solcast_solar"
+FORECAST_SOLAR_DOMAIN = "forecast_solar"
+FORECAST_SOURCES = ("auto", "solcast", "forecast_solar", "off")
+DEFAULT_FORECAST_SOURCE = "auto"
+FORECAST_NONE = "none"                 # Wert „keinem Dach zugeordnet“ in Auswahlfeldern
+FORECAST_REFRESH_SECONDS = 600         # Prognose neu lesen (nur im Speicher, kein Abruf im Netz)
+FORECAST_TICK_SECONDS = 60             # Erzeugung aufzeichnen
+FORECAST_KEEP_DAYS = 120
+FORECAST_SAVE_DELAY = 60
+FORECAST_NIGHT_SKIP_HOURS = 3          # vor 03:00 wird nichts aufgezeichnet (Zähler setzt um Mitternacht zurück)
 
 # Links für Einrichtung, Optionen und Karte (Regelwerk 0.6, 0.13)
 LINK_YOUTUBE = "https://www.youtube.com/@meinesmartewelt?sub_confirmation=1"
@@ -45,9 +66,17 @@ EXPERIMENTAL_FEATURES: dict[str, dict[str, str]] = {
     "efficiency": {"since": "1.0.0b1", "icon": "mdi:percent-circle"},
     "history7": {"since": "1.0.0b1", "icon": "mdi:chart-bar"},
     "panel": {"since": "1.0.0b1", "icon": "mdi:view-dashboard"},
+    "forecast": {"since": "1.2.0", "icon": "mdi:chart-areaspline"},
+    "forecast_learning": {"since": "1.2.0", "icon": "mdi:school-outline"},
+    "forecast_tile": {"since": "1.2.0", "icon": "mdi:solar-power"},
+    "forecast_advice": {"since": "1.2.0", "icon": "mdi:battery-alert-variant-outline"},
+    "forecast_curtailment": {"since": "1.2.0", "icon": "mdi:speedometer-slow"},
+    "forecast_week": {"since": "1.2.0", "icon": "mdi:calendar-week"},
+    "power_profile": {"since": "1.2.0", "icon": "mdi:chart-line"},
+    "energy_chart": {"since": "1.2.0", "icon": "mdi:chart-bar-stacked"},
 }
 
-ACTIONS = ("refresh", "enable_sensors", "set_number", "set_switch")
+ACTIONS = ("refresh", "enable_sensors", "set_number", "set_switch", "refresh_forecast", "reset_forecast", "set_forecast")
 
 PERIODS = ("day", "month", "year", "total")
 

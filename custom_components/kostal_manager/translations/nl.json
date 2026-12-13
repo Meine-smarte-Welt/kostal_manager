@@ -51,6 +51,23 @@
           "ksem_unit": "KSEM Modbus-unit-ID",
           "ksem_interval": "KSEM-pollinginterval"
         }
+      },
+      "forecast": {
+        "title": "Voorspelling (experimenteel)",
+        "description": "Kostal Manager leest de voorspelling van Solcast of Forecast.Solar. Hij haalt zelf niets op via internet en gebruikt geen verzoekquotum. Bij „Automatisch” heeft Solcast voorrang. Is Solcast al gedempt (eigen of automatische demping), dan leert Kostal Manager op die basis verder; met „Ongedempte voorspelling” leest hij de ruwe waarden van Solcast.",
+        "data": {
+          "forecast_source": "Bron van de voorspelling",
+          "forecast_undampened": "Ongedempte Solcast-voorspelling gebruiken"
+        }
+      },
+      "forecast_sites": {
+        "title": "Strings aan daken koppelen",
+        "description": "Koppel elke PV-string aan het dak (Solcast) of de invoer (Forecast.Solar) met dezelfde oriëntatie. Dan worden de strings afzonderlijk en samen vergeleken. Zonder koppeling wordt alleen de som vergeleken.",
+        "data": {
+          "forecast_site_1": "Dak voor string 1",
+          "forecast_site_2": "Dak voor string 2",
+          "forecast_site_3": "Dak voor string 3"
+        }
       }
     }
   },
@@ -68,6 +85,14 @@
         "1": "Ingang 1",
         "2": "Ingang 2",
         "3": "Ingang 3"
+      }
+    },
+    "forecast_source_select": {
+      "options": {
+        "auto": "Automatisch (Solcast, anders Forecast.Solar)",
+        "solcast": "Solcast",
+        "forecast_solar": "Forecast.Solar",
+        "off": "Uit"
       }
     }
   },
@@ -138,6 +163,68 @@
       },
       "ksem_energy_export": {
         "name": "KSEM teller teruglevering"
+      },
+      "forecast_sum_today": {
+        "name": "Zonnevoorspelling vandaag"
+      },
+      "forecast_sum_tomorrow": {
+        "name": "Zonnevoorspelling morgen"
+      },
+      "forecast_sum_adj_today": {
+        "name": "Zonnevoorspelling vandaag (aangepast)"
+      },
+      "forecast_sum_adj_tomorrow": {
+        "name": "Zonnevoorspelling morgen (aangepast)"
+      },
+      "forecast_sum_accuracy": {
+        "name": "Nauwkeurigheid voorspelling (14 dagen)"
+      },
+      "forecast_sum_accuracy_adj": {
+        "name": "Nauwkeurigheid aangepaste voorspelling (14 dagen)"
+      },
+      "forecast_sum_factor": {
+        "name": "Correctiefactor voorspelling"
+      },
+      "forecast_1_adj_today": {
+        "name": "String 1 voorspelling vandaag (aangepast)"
+      },
+      "forecast_1_adj_tomorrow": {
+        "name": "String 1 voorspelling morgen (aangepast)"
+      },
+      "forecast_1_factor": {
+        "name": "String 1 correctiefactor"
+      },
+      "forecast_2_adj_today": {
+        "name": "String 2 voorspelling vandaag (aangepast)"
+      },
+      "forecast_2_adj_tomorrow": {
+        "name": "String 2 voorspelling morgen (aangepast)"
+      },
+      "forecast_2_factor": {
+        "name": "String 2 correctiefactor"
+      },
+      "forecast_3_adj_today": {
+        "name": "String 3 voorspelling vandaag (aangepast)"
+      },
+      "forecast_3_adj_tomorrow": {
+        "name": "String 3 voorspelling morgen (aangepast)"
+      },
+      "forecast_3_factor": {
+        "name": "String 3 correctiefactor"
+      },
+      "forecast_sum_rest_today": {
+        "name": "Zonnevoorspelling rest van vandaag"
+      },
+      "forecast_sum_rating_ratio": {
+        "name": "Voorspelling morgen t.o.v. laatste dagen"
+      },
+      "forecast_sum_rating": {
+        "name": "Voorspelling morgen (beoordeling)",
+        "state": {
+          "low": "laag",
+          "normal": "normaal",
+          "high": "hoog"
+        }
       }
     }
   }

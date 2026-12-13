@@ -51,6 +51,23 @@
           "ksem_unit": "KSEM Modbus unit ID",
           "ksem_interval": "KSEM polling interval"
         }
+      },
+      "forecast": {
+        "title": "Forecast (experimental)",
+        "description": "Kostal Manager reads the forecast from Solcast or Forecast.Solar. It does not call anything on the internet itself and uses none of your request quota. With “Automatic”, Solcast takes priority. If Solcast is already dampened (your own or automatic dampening), Kostal Manager keeps learning on that basis; with “Undampened forecast” it reads Solcast's raw values instead.",
+        "data": {
+          "forecast_source": "Forecast source",
+          "forecast_undampened": "Use the undampened Solcast forecast"
+        }
+      },
+      "forecast_sites": {
+        "title": "Assign strings to roofs",
+        "description": "Assign each PV string to the roof (Solcast) or entry (Forecast.Solar) with the same orientation. Then the strings are compared one by one and as a sum. Without an assignment only the sum is compared.",
+        "data": {
+          "forecast_site_1": "Roof for string 1",
+          "forecast_site_2": "Roof for string 2",
+          "forecast_site_3": "Roof for string 3"
+        }
       }
     }
   },
@@ -68,6 +85,14 @@
         "1": "Input 1",
         "2": "Input 2",
         "3": "Input 3"
+      }
+    },
+    "forecast_source_select": {
+      "options": {
+        "auto": "Automatic (Solcast, otherwise Forecast.Solar)",
+        "solcast": "Solcast",
+        "forecast_solar": "Forecast.Solar",
+        "off": "Off"
       }
     }
   },
@@ -138,6 +163,68 @@
       },
       "ksem_energy_export": {
         "name": "KSEM export counter"
+      },
+      "forecast_sum_today": {
+        "name": "Solar forecast today"
+      },
+      "forecast_sum_tomorrow": {
+        "name": "Solar forecast tomorrow"
+      },
+      "forecast_sum_adj_today": {
+        "name": "Solar forecast today (adjusted)"
+      },
+      "forecast_sum_adj_tomorrow": {
+        "name": "Solar forecast tomorrow (adjusted)"
+      },
+      "forecast_sum_accuracy": {
+        "name": "Forecast accuracy (14 days)"
+      },
+      "forecast_sum_accuracy_adj": {
+        "name": "Adjusted forecast accuracy (14 days)"
+      },
+      "forecast_sum_factor": {
+        "name": "Forecast correction factor"
+      },
+      "forecast_1_adj_today": {
+        "name": "String 1 forecast today (adjusted)"
+      },
+      "forecast_1_adj_tomorrow": {
+        "name": "String 1 forecast tomorrow (adjusted)"
+      },
+      "forecast_1_factor": {
+        "name": "String 1 correction factor"
+      },
+      "forecast_2_adj_today": {
+        "name": "String 2 forecast today (adjusted)"
+      },
+      "forecast_2_adj_tomorrow": {
+        "name": "String 2 forecast tomorrow (adjusted)"
+      },
+      "forecast_2_factor": {
+        "name": "String 2 correction factor"
+      },
+      "forecast_3_adj_today": {
+        "name": "String 3 forecast today (adjusted)"
+      },
+      "forecast_3_adj_tomorrow": {
+        "name": "String 3 forecast tomorrow (adjusted)"
+      },
+      "forecast_3_factor": {
+        "name": "String 3 correction factor"
+      },
+      "forecast_sum_rest_today": {
+        "name": "Solar forecast rest of today"
+      },
+      "forecast_sum_rating_ratio": {
+        "name": "Forecast tomorrow vs recent days"
+      },
+      "forecast_sum_rating": {
+        "name": "Forecast tomorrow (rating)",
+        "state": {
+          "low": "low",
+          "normal": "normal",
+          "high": "high"
+        }
       }
     }
   }

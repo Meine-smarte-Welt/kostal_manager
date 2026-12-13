@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 8cd6a58a98789da00a64bb8a6964247d47fff2089b178751d4d5b2b96b9bd1a0
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 3d414a971325296e7e6a84ac5e06bbc6b308c10722933458eebf54feecd1fe7c
 """Abgeleitete Sensoren (und optional KSEM-Messwerte)."""
 from __future__ import annotations
 
@@ -59,6 +59,31 @@ KSEM: list[tuple[str, str, Any, Any, Any, str, str | None]] = [
 ]
 
 
+# Prognose (experimentell, nur wenn Solcast oder Forecast.Solar gefunden wurde)
+FORECAST_KWH = UnitOfEnergy.KILO_WATT_HOUR
+FORECAST: list[tuple[str, str, Any, Any, Any, str, str | None]] = [
+    ("sum_today", "forecast", FORECAST_KWH, ENERGY, None, "mdi:weather-sunny", "forecast"),
+    ("sum_tomorrow", "forecast", FORECAST_KWH, ENERGY, None, "mdi:weather-sunny-alert", "forecast"),
+    ("sum_adj_today", "forecast", FORECAST_KWH, ENERGY, None, "mdi:chart-bell-curve", "forecast_learning"),
+    ("sum_adj_tomorrow", "forecast", FORECAST_KWH, ENERGY, None, "mdi:chart-bell-curve", "forecast_learning"),
+    ("sum_accuracy", "forecast", PERCENTAGE, None, MEAS, "mdi:target", "forecast_learning"),
+    ("sum_accuracy_adj", "forecast", PERCENTAGE, None, MEAS, "mdi:target-variant", "forecast_learning"),
+    ("sum_factor", "forecast", None, None, MEAS, "mdi:scale-balance", "forecast_learning"),
+    ("sum_rest_today", "forecast", FORECAST_KWH, ENERGY, None, "mdi:weather-sunset-down", "forecast_tile"),
+    ("sum_rating_ratio", "forecast", PERCENTAGE, None, MEAS, "mdi:percent-outline", "forecast_advice"),
+    ("sum_rating", "forecast", None, SensorDeviceClass.ENUM, None, "mdi:battery-alert-variant-outline", "forecast_advice"),
+]
+FORECAST_STRING: list[tuple[str, str, Any, Any, Any, str, str | None]] = [
+    (f"{n}_{what}", "forecast", unit, dev, state, icon, "forecast_learning")
+    for n in (1, 2, 3)
+    for what, unit, dev, state, icon in (
+        ("adj_today", FORECAST_KWH, ENERGY, None, "mdi:chart-bell-curve"),
+        ("adj_tomorrow", FORECAST_KWH, ENERGY, None, "mdi:chart-bell-curve"),
+        ("factor", None, None, MEAS, "mdi:scale-balance"),
+    )
+]
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
@@ -72,6 +97,15 @@ async def async_setup_entry(
         elif feature is not None and not manager.feature_active(feature):
             continue
         entities.append(PlentiSensor(manager, entry, spec))
+    if manager.forecast.active:
+        strings = {str(n) for n in manager.forecast.pv_strings}
+        for spec in FORECAST + FORECAST_STRING:
+            series = spec[0].partition("_")[0]
+            if series != "sum" and series not in strings:
+                continue
+            if spec[6] is not None and not manager.feature_active(spec[6]):
+                continue
+            entities.append(PlentiSensor(manager, entry, spec))
     async_add_entities(entities)
 
 
@@ -90,6 +124,8 @@ class PlentiSensor(SensorEntity):
         self._attr_unique_id = f"{entry.entry_id}_{source}_{key}"
         self._attr_native_unit_of_measurement = unit
         self._attr_device_class = dev_class
+        if dev_class == SensorDeviceClass.ENUM:
+            self._attr_options = ["low", "normal", "high"]
         self._attr_state_class = state_class
         self._attr_icon = icon
         self._attr_device_info = DeviceInfo(
@@ -101,15 +137,19 @@ class PlentiSensor(SensorEntity):
         )
 
     @property
-    def native_value(self) -> float | None:
+    def native_value(self) -> float | str | None:
         if self._source == "ksem":
             if not self._manager.ksem_available:
                 return None
             value = self._manager.ksem_values.get(self._key)
+        elif self._source == "forecast":
+            value = self._manager.forecast.sensor_value(self._key)
         else:
             value = self._manager.derived().get(self._key)
             if value is None and self._key in ("pv_share_total",):
                 value = self._manager.derived().get("pv_share_total")
+        if isinstance(value, str):
+            return value
         return None if value is None else round(float(value), 3)
 
     @property

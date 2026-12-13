@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 8f3807eecf7c473aba6da1e60c2dc88a7f643497f361515db95d5d25aa963739
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2aec2fcd8998c77047bc6a78f9c80d1e409d8a874855c5cd255ab304768a274a
 """Einrichtung (Kostal-Konfiguration wählen, Strings festlegen) und Optionen."""
 from __future__ import annotations
 
@@ -19,6 +19,10 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_BATTERY_INPUT,
+    CONF_FORECAST_LOW_RATIO,
+    CONF_FORECAST_SITE_PREFIX,
+    CONF_FORECAST_SOURCE,
+    CONF_FORECAST_UNDAMPENED,
     CONF_KOSTAL_ENTRY,
     CONF_KSEM_HOST,
     CONF_KSEM_INTERVAL,
@@ -26,11 +30,14 @@ from .const import (
     CONF_KSEM_UNIT,
     CONF_STRINGS,
     DEFAULT_BATTERY_INPUT,
+    DEFAULT_FORECAST_SOURCE,
     DEFAULT_KSEM_INTERVAL,
     DEFAULT_KSEM_PORT,
     DEFAULT_KSEM_UNIT,
     DEFAULT_STRINGS,
     DOMAIN,
+    FORECAST_NONE,
+    FORECAST_SOURCES,
     KOSTAL_DOMAIN,
     LINK_PLACEHOLDERS,
     MIN_KSEM_INTERVAL,
@@ -99,6 +106,44 @@ def _clean_ksem(user_input: dict[str, Any]) -> dict[str, Any]:
         if key in user_input:
             out[key] = min(high, max(low, int(user_input[key])))
     return out
+
+
+def _forecast_schema(get: Any) -> vol.Schema:
+    """Quelle der Prognose (Solcast, Forecast.Solar, automatisch, aus)."""
+    return vol.Schema(
+        {
+            vol.Required(CONF_FORECAST_SOURCE, default=str(get(CONF_FORECAST_SOURCE, DEFAULT_FORECAST_SOURCE))): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(FORECAST_SOURCES),
+                    mode=SelectSelectorMode.DROPDOWN,
+                    translation_key="forecast_source_select",
+                )
+            ),
+            vol.Required(CONF_FORECAST_UNDAMPENED, default=bool(get(CONF_FORECAST_UNDAMPENED, False))): bool,
+        }
+    )
+
+
+def _site_label(site: dict[str, Any]) -> str:
+    """Name des Dachs, dazu Ausrichtung und Leistung, soweit die Quelle sie kennt."""
+    extra = [str(site["compass"])] if site.get("compass") else []
+    if site.get("azimuth") is not None and not extra:
+        extra.append(f"{int(site['azimuth'])}°")
+    if site.get("kwp"):
+        extra.append(f"{site['kwp']:g} kWp")
+    return f"{site['name']} ({', '.join(extra)})" if extra else str(site["name"])
+
+
+def _sites_schema(strings: list[int], sites: list[dict[str, Any]], get: Any) -> vol.Schema:
+    options = [{"value": FORECAST_NONE, "label": "–"}] + [{"value": s["id"], "label": _site_label(s)} for s in sites]
+    known = {s["id"] for s in sites}
+    fields: dict[Any, Any] = {}
+    for n in strings:
+        current = str(get(f"{CONF_FORECAST_SITE_PREFIX}{n}", FORECAST_NONE) or FORECAST_NONE)
+        fields[vol.Required(f"{CONF_FORECAST_SITE_PREFIX}{n}", default=current if current in known else FORECAST_NONE)] = SelectSelector(
+            SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+        )
+    return vol.Schema(fields)
 
 
 class PlentiConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -207,7 +252,55 @@ class PlentiOptionsFlow(OptionsFlow):
             self._pending.update(_clean_ksem(user_input))
             if CONF_KSEM_HOST not in self._pending:
                 self._pending[CONF_KSEM_HOST] = ""
+            return await self.async_step_forecast()
+        return self.async_show_form(step_id="ksem", data_schema=_ksem_schema(self._get))
+
+    def _forecast_manager(self) -> Any:
+        manager = getattr(self.config_entry, "runtime_data", None)
+        return manager.forecast if manager is not None else None
+
+    async def async_step_forecast(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Prognose: Quelle wählen (seit 1.2.0, experimentell)."""
+        if user_input is not None:
+            self._pending.update(
+                {
+                    CONF_FORECAST_SOURCE: user_input[CONF_FORECAST_SOURCE],
+                    CONF_FORECAST_UNDAMPENED: bool(user_input[CONF_FORECAST_UNDAMPENED]),
+                }
+            )
+            return await self.async_step_forecast_sites()
+        return self.async_show_form(step_id="forecast", data_schema=_forecast_schema(self._get))
+
+    def _keep_forecast_extras(self) -> None:
+        """Einstellungen, die nur die Karte setzt (Schwelle für „wenig Ertrag morgen“), gehen nicht verloren."""
+        if CONF_FORECAST_LOW_RATIO not in self._pending and self._get(CONF_FORECAST_LOW_RATIO) is not None:
+            self._pending[CONF_FORECAST_LOW_RATIO] = self._get(CONF_FORECAST_LOW_RATIO)
+
+    async def async_step_forecast_sites(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Prognose: Strings den Dächern (Solcast) bzw. Einträgen (Forecast.Solar) zuordnen."""
+        fm = self._forecast_manager()
+        strings = [n for n in self._pending.get(CONF_STRINGS, []) if n != self._pending.get(CONF_BATTERY_INPUT, 0)]
+        choices = fm.choices() if fm is not None else {"available": {}, "sites": {}}
+        source = self._pending.get(CONF_FORECAST_SOURCE, DEFAULT_FORECAST_SOURCE)
+        kind = source if source in ("solcast", "forecast_solar") else ("solcast" if choices["available"].get("solcast") else "forecast_solar")
+        sites = choices["sites"].get(kind, []) if source != "off" else []
+        if user_input is not None:
+            for n in strings:
+                key = f"{CONF_FORECAST_SITE_PREFIX}{n}"
+                value = user_input.get(key, FORECAST_NONE)
+                if value and value != FORECAST_NONE:
+                    self._pending[key] = value
             # Alte Schalter (experimental_enabled, exp_*) werden nicht übernommen; sie hatten
             # seit 1.1.0 keine Wirkung mehr.
+            self._keep_forecast_extras()
             return self.async_create_entry(title="", data=dict(self._pending))
-        return self.async_show_form(step_id="ksem", data_schema=_ksem_schema(self._get))
+        if not sites or not strings:
+            # Nichts zuzuordnen (Quelle fehlt oder aus): bisherige Zuordnung nicht stillschweigend verlieren.
+            for n in (1, 2, 3):
+                key = f"{CONF_FORECAST_SITE_PREFIX}{n}"
+                old = self._get(key)
+                if old and key not in self._pending and source != "off":
+                    self._pending[key] = old
+            self._keep_forecast_extras()
+            return self.async_create_entry(title="", data=dict(self._pending))
+        return self.async_show_form(step_id="forecast_sites", data_schema=_sites_schema(strings, sites, self._get))

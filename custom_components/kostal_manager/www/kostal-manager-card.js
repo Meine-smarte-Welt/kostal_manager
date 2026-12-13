@@ -1,6 +1,6 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 332153deebdb057aed0ab77078dc6c5fc038598e6c5e4dcae716fa2fce74d143
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2753cab106fc3cd16b0a42e20b628340f53247266d9d7b16cfe5d493c011b72e
 /* Kostal Manager Card – Meine smarte Welt */
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.2.0";
 /* Symbol wird wie die Karte aus dem Ordner /kostal_manager_files/ ausgeliefert (const.py: URL_BASE) */
 const ICON_URL = "/kostal_manager_files/kostal-manager-icon.png";
 const CARD_TAG = "kostal-manager-card";
@@ -10,12 +10,13 @@ const RELEASES_URL = "https://github.com/Meine-smarte-Welt/kostal_manager/releas
 const PROJEKT = "kostal_manager";
 
 /* ---------- Registry: Kategorien (an einer Stelle) ---------- */
-const TAB_ORDER = ["overview", "strings", "battery", "stats", "ksem", "settings"];
+const TAB_ORDER = ["overview", "strings", "battery", "stats", "forecast", "ksem", "settings"];
 const TAB_META = {
   overview: { icon: "mdi:solar-power-variant", label: "tab_overview" },
   strings: { icon: "mdi:solar-panel-large", label: "tab_strings" },
   battery: { icon: "mdi:battery-70", label: "tab_battery" },
   stats: { icon: "mdi:chart-donut", label: "tab_stats" },
+  forecast: { icon: "mdi:chart-areaspline", label: "tab_forecast" },
   ksem: { icon: "mdi:meter-electric", label: "tab_ksem" },
   settings: { icon: "mdi:cog", label: "tab_settings" },
 };
@@ -31,6 +32,30 @@ const EXPERIMENTAL = [
   { key: "panel", since: "1.0.0b1", icon: "mdi:view-dashboard",
     gruppe: { de: "Darstellung", en: "Display", nl: "Weergave" },
     label: { de: "Eigene Seite „Kostal Manager“ in der Seitenleiste", en: "Own “Kostal Manager” page in the sidebar", nl: "Eigen pagina „Kostal Manager” in de zijbalk" } },
+  { key: "forecast", since: "1.2.0", icon: "mdi:chart-areaspline",
+    gruppe: { de: "Prognose", en: "Forecast", nl: "Voorspelling" },
+    label: { de: "Solarprognose (Solcast oder Forecast.Solar) als Graph, je String und in Summe", en: "Solar forecast (Solcast or Forecast.Solar) as a graph, per string and in total", nl: "Zonnevoorspelling (Solcast of Forecast.Solar) als grafiek, per string en totaal" } },
+  { key: "forecast_learning", since: "1.2.0", icon: "mdi:school-outline",
+    gruppe: { de: "Prognose", en: "Forecast", nl: "Voorspelling" },
+    label: { de: "Tagesabgleich und gelernte Anpassung der Prognose für den nächsten Tag", en: "Daily comparison and learned adjustment of the forecast for the next day", nl: "Dagelijkse vergelijking en geleerde aanpassing van de voorspelling voor de volgende dag" } },
+  { key: "forecast_tile", since: "1.2.0", icon: "mdi:solar-power",
+    gruppe: { de: "Prognose", en: "Forecast", nl: "Voorspelling" },
+    label: { de: "Prognose-Kachel in der Übersicht (heute, Rest des Tages, morgen)", en: "Forecast tile in the overview (today, rest of the day, tomorrow)", nl: "Voorspellingstegel in het overzicht (vandaag, rest van de dag, morgen)" } },
+  { key: "forecast_advice", since: "1.2.0", icon: "mdi:battery-alert-variant-outline",
+    gruppe: { de: "Prognose", en: "Forecast", nl: "Voorspelling" },
+    label: { de: "Hinweis zur Batterie bei wenig Ertrag morgen, Bewertungs-Sensoren für Automationen", en: "Battery hint when little yield is expected tomorrow, rating sensors for automations", nl: "Batterijtip bij weinig opbrengst morgen, beoordelingssensoren voor automatiseringen" } },
+  { key: "forecast_curtailment", since: "1.2.0", icon: "mdi:speedometer-slow",
+    gruppe: { de: "Prognose", en: "Forecast", nl: "Voorspelling" },
+    label: { de: "Erkennung von Abregelung (abgeregelte Zeitfenster zählen nicht beim Lernen)", en: "Curtailment detection (curtailed time slots are not used for learning)", nl: "Herkenning van afregeling (afgeregelde tijdvakken tellen niet mee bij het leren)" } },
+  { key: "forecast_week", since: "1.2.0", icon: "mdi:calendar-week",
+    gruppe: { de: "Statistik", en: "Statistics", nl: "Statistiek" },
+    label: { de: "Prognose gegen Erzeugung als Wochenansicht", en: "Forecast vs generation as a weekly view", nl: "Voorspelling tegenover opbrengst als weekoverzicht" } },
+  { key: "power_profile", since: "1.2.0", icon: "mdi:chart-line",
+    gruppe: { de: "Statistik", en: "Statistics", nl: "Statistiek" },
+    label: { de: "Leistungsprofil des Tages (Solar, Haus, Netz, Batterie)", en: "Power profile of the day (solar, home, grid, battery)", nl: "Vermogensprofiel van de dag (zon, huis, net, batterij)" } },
+  { key: "energy_chart", since: "1.2.0", icon: "mdi:chart-bar-stacked",
+    gruppe: { de: "Statistik", en: "Statistics", nl: "Statistiek" },
+    label: { de: "Stromdiagramm je Stunde wie im Energie-Dashboard", en: "Hourly electricity chart like the Energy dashboard", nl: "Stroomdiagram per uur zoals in het Energie-dashboard" } },
 ];
 const CATEGORY_ICON_COLOR_KEYS = Object.fromEntries(TAB_ORDER.map((k) => [k, `color_icon_${k}`]));
 
@@ -47,6 +72,8 @@ const COLOR_CONFIG_KEYS = {
   battery: { cssVar: "--plm-color-battery", fallback: "#43a047" },
   grid: { cssVar: "--plm-color-grid", fallback: "#7e57c2" },
   home: { cssVar: "--plm-color-home", fallback: "#039be5" },
+  forecast: { cssVar: "--plm-color-forecast", fallback: "#8d99a6" },
+  forecast_adj: { cssVar: "--plm-color-forecast-adj", fallback: "#00acc1" },
 };
 const SAFE_COLOR_RE = /^[a-zA-Z0-9#(),.%\-\s]+$/;
 function sanitizeColor(v) {
@@ -95,6 +122,34 @@ const I18N = {
     display: "Darstellung", display_hint: "Ändern: Dashboard bearbeiten → Karte bearbeiten (Kategorien, Darstellung). Gilt nur für diese Karte.", shown: "angezeigt", hidden: "ausgeblendet", zoom: "Zoom", stats_period: "Standardzeitraum Statistik", start_tab: "Starttab", feedback: "Rückmeldung und Wunsch",
     events: "Ereignisse", events_none: "Keine Ereignisse seit dem Laden.", close: "Schließen", read_only: "Nur Lesen",
     admin_only: "Nur Administratoren können das ändern.",
+    tab_forecast: "Prognose",
+    fc_title: "Solarprognose", fc_today: "Heute", fc_tomorrow: "Morgen", fc_sum: "Summe", fc_string: "String {n}",
+    fc_raw: "Prognose", fc_adj: "Angepasst", fc_act: "Erzeugt", fc_band: "Spanne 10–90 %", fc_now: "Jetzt",
+    fc_t_raw: "Prognose roh", fc_t_adj: "Angepasst (gelernt)", fc_t_act: "Bisher erzeugt", fc_t_rest: "Rest erwartet", fc_t_peak: "Spitze",
+    fc_loading: "Prognose wird geladen …", fc_err: "Die Prognose konnte nicht geladen werden.", fc_off: "Die Prognose ist ausgeschaltet (Einstellungen › Prognose).",
+    fc_nosrc: "Keine Prognose-Quelle gefunden. Installiere Solcast oder Forecast.Solar und lade danach die Integration neu.",
+    fc_srcerr: "Die Quelle liefert gerade keine Werte", fc_old: "Die Prognose braucht die Integration 1.2.0 oder neuer.", fc_none: "Für diese Auswahl liegt noch keine Prognose vor.",
+    fc_source: "Quelle", fc_updated: "Stand", fc_acc: "Genauigkeit und Lernen", fc_factor: "Korrekturfaktor", fc_days: "Gültige Lerntage",
+    fc_sunny: "Faktor klare Tage", fc_mixed: "Faktor wechselhafte Tage", fc_cloudy: "Faktor bedeckte Tage", fc_shape: "Tagesverlauf", fc_part_morning: "Morgen", fc_part_midday: "Mittag", fc_part_afternoon: "Nachmittag",
+    fc_wape_raw: "Abweichung roh", fc_wape_adj: "Abweichung angepasst (Rückrechnung)", fc_bias: "Tendenz roh", fc_hist: "Letzte Tage",
+    fc_h_fc: "Prognose", fc_h_adj: "Angepasst", fc_h_act: "Erzeugt",
+    fc_learn_none: "Noch nichts gelernt. Das Lernen beginnt, sobald ein Tag mit Prognose vom Morgen und vollständiger Aufzeichnung abgeschlossen ist. Die volle Wirkung folgt nach {n} gültigen Tagen.",
+    fc_reset: "Lernen zurücksetzen", fc_reset_ask: "Wirklich alles Gelernte löschen? Zum Bestätigen nochmal klicken.",
+    fc_limit_hint: "Hinweis: Regelt die Anlage ab (Einspeisegrenze, volle Batterie), liegt die Erzeugung unter der Prognose. Das senkt den Faktor.",
+    fc_settings: "Prognose", fc_src_auto: "Automatisch", fc_src_solcast: "Solcast", fc_src_forecast_solar: "Forecast.Solar", fc_src_off: "Aus",
+    fc_undamp: "Ungedämpfte Solcast-Werte verwenden", fc_undamp_hint: "Nur sinnvoll, wenn Solcast selbst dämpft (Auto-Dämpfung). Sonst lernt Kostal Manager auf Basis der gedämpften Werte.",
+    fc_map: "Zuordnung der Strings", fc_unmapped: "Nicht zugeordnet", fc_save: "Speichern", fc_refresh_now: "Jetzt aktualisieren", fc_map_hint: "Ordne jedem String sein Dach zu, damit Strings einzeln und in Summe betrachtet werden. Die Zuordnung gilt nur für die Prognose.",
+    fc_not_avail: "nicht gefunden",
+    fc_tile_title: "Solarprognose", fc_tile_today: "Heute", fc_tile_tomorrow: "Morgen", fc_tile_done: "erzeugt", fc_tile_rest: "noch erwartet", fc_tile_more: "Details",
+    fc_adv_low: "Morgen wird wenig Ertrag erwartet: {kwh} kWh, nur {ratio} % des Durchschnitts der letzten Tage ({base} kWh). Erwäge, den Mindestladestand der Batterie heute höher zu stellen.",
+    fc_adv_high: "Morgen wird viel Ertrag erwartet: {kwh} kWh, {ratio} % des Durchschnitts der letzten Tage.", fc_adv_goto: "Mindestladestand ansehen",
+    fc_lowratio: "Schwelle „wenig Ertrag morgen“ (% der letzten Tage)", fc_lowratio_hint: "Liegt die angepasste Prognose für morgen darunter, erscheint der Hinweis zur Batterie und der Sensor „Prognose morgen (Bewertung)“ steht auf „wenig“. Es wird nichts automatisch verstellt.",
+    fc_pow: "Leistung", fc_cumul: "Summe (kWh)", fc_lim: "Abgeregelt (nicht gewertet)", fc_lim_info: "Abregelung erkannt", fc_lim_days: "{n} Tage mit nicht gewerteten Fenstern", fc_lim_none: "keine erkannt",
+    fc_week_title: "Prognose gegen Erzeugung (7 Tage)", fc_week_dev: "Abweichung", fc_week_none: "Noch keine abgeschlossenen Tage.",
+    ch_energy: "Strom", ch_power: "Leistungsprofil", ch_today: "Heute", ch_prev: "Vorheriger Tag", ch_next: "Nächster Tag", ch_total: "Verbrauch",
+    ch_loading: "Verlauf wird geladen …", ch_error: "Der Verlauf konnte nicht geladen werden.", ch_none: "Für dieses Diagramm fehlen Sensoren mit Langzeitstatistik. Aktiviere die Kostal-Sensoren (Einstellungen).", ch_empty: "Für diesen Tag liegen keine Werte vor.",
+    ch_grid_in: "Netzbezug", ch_grid_out: "Einspeisung", ch_bat_chg: "Batterie laden", ch_bat_dis: "Batterie entladen", ch_home: "Haus", ch_grid: "Netz", ch_battery: "Batterie",
+    ch_power_hint: "Mittelwert je 5 Minuten. Netz: positiv = Bezug, negativ = Einspeisung. Batterie: positiv = Entladen, negativ = Laden.",
   },
   en: {
     tab_overview: "Overview", tab_strings: "Strings", tab_battery: "Battery", tab_stats: "Statistics",
@@ -135,6 +190,34 @@ const I18N = {
     display: "Display", display_hint: "Change: edit dashboard → edit card (categories, display). Applies to this card only.", shown: "shown", hidden: "hidden", zoom: "Zoom", stats_period: "Default statistics period", start_tab: "Start tab", feedback: "Feedback and requests",
     events: "Events", events_none: "No events since loading.", close: "Close", read_only: "Read only",
     admin_only: "Only administrators can change this.",
+    tab_forecast: "Forecast",
+    fc_title: "Solar forecast", fc_today: "Today", fc_tomorrow: "Tomorrow", fc_sum: "Total", fc_string: "String {n}",
+    fc_raw: "Forecast", fc_adj: "Adjusted", fc_act: "Generated", fc_band: "Range 10–90 %", fc_now: "Now",
+    fc_t_raw: "Raw forecast", fc_t_adj: "Adjusted (learned)", fc_t_act: "Generated so far", fc_t_rest: "Remaining", fc_t_peak: "Peak",
+    fc_loading: "Loading forecast …", fc_err: "The forecast could not be loaded.", fc_off: "The forecast is switched off (Settings › Forecast).",
+    fc_nosrc: "No forecast source found. Install Solcast or Forecast.Solar, then reload the integration.",
+    fc_srcerr: "The source is not delivering values right now", fc_old: "The forecast needs integration 1.2.0 or newer.", fc_none: "There is no forecast for this selection yet.",
+    fc_source: "Source", fc_updated: "Updated", fc_acc: "Accuracy and learning", fc_factor: "Correction factor", fc_days: "Valid learning days",
+    fc_sunny: "Factor clear days", fc_mixed: "Factor changeable days", fc_cloudy: "Factor overcast days", fc_shape: "Day profile", fc_part_morning: "Morning", fc_part_midday: "Midday", fc_part_afternoon: "Afternoon",
+    fc_wape_raw: "Deviation raw", fc_wape_adj: "Deviation adjusted (back-test)", fc_bias: "Raw tendency", fc_hist: "Last days",
+    fc_h_fc: "Forecast", fc_h_adj: "Adjusted", fc_h_act: "Generated",
+    fc_learn_none: "Nothing learned yet. Learning starts once a day with a morning forecast and complete recording has finished. Full effect after {n} valid days.",
+    fc_reset: "Reset learning", fc_reset_ask: "Really delete everything learned? Click again to confirm.",
+    fc_limit_hint: "Note: if the plant is curtailed (export limit, full battery), generation stays below the forecast. This lowers the factor.",
+    fc_settings: "Forecast", fc_src_auto: "Automatic", fc_src_solcast: "Solcast", fc_src_forecast_solar: "Forecast.Solar", fc_src_off: "Off",
+    fc_undamp: "Use undampened Solcast values", fc_undamp_hint: "Only useful if Solcast dampens itself (auto-dampening). Otherwise Kostal Manager learns from the dampened values.",
+    fc_map: "String assignment", fc_unmapped: "Not assigned", fc_save: "Save", fc_refresh_now: "Refresh now", fc_map_hint: "Assign each string to its roof so strings can be viewed individually and in total. The assignment only affects the forecast.",
+    fc_not_avail: "not found",
+    fc_tile_title: "Solar forecast", fc_tile_today: "Today", fc_tile_tomorrow: "Tomorrow", fc_tile_done: "generated", fc_tile_rest: "still expected", fc_tile_more: "Details",
+    fc_adv_low: "Little yield is expected tomorrow: {kwh} kWh, only {ratio} % of the average of the last days ({base} kWh). Consider raising the battery's minimum charge today.",
+    fc_adv_high: "A lot of yield is expected tomorrow: {kwh} kWh, {ratio} % of the average of the last days.", fc_adv_goto: "Show minimum charge",
+    fc_lowratio: "Threshold \u201clittle yield tomorrow\u201d (% of recent days)", fc_lowratio_hint: "If the adjusted forecast for tomorrow is below this, the battery hint appears and the sensor \u201cForecast tomorrow (rating)\u201d reads \u201clow\u201d. Nothing is changed automatically.",
+    fc_pow: "Power", fc_cumul: "Total (kWh)", fc_lim: "Curtailed (not used)", fc_lim_info: "Curtailment detected", fc_lim_days: "{n} days with excluded slots", fc_lim_none: "none detected",
+    fc_week_title: "Forecast vs generation (7 days)", fc_week_dev: "Deviation", fc_week_none: "No completed days yet.",
+    ch_energy: "Electricity", ch_power: "Power profile", ch_today: "Today", ch_prev: "Previous day", ch_next: "Next day", ch_total: "Consumption",
+    ch_loading: "Loading history …", ch_error: "The history could not be loaded.", ch_none: "This chart needs sensors with long-term statistics. Enable the Kostal sensors (Settings).", ch_empty: "No values for this day.",
+    ch_grid_in: "Grid import", ch_grid_out: "Feed-in", ch_bat_chg: "Battery charge", ch_bat_dis: "Battery discharge", ch_home: "Home", ch_grid: "Grid", ch_battery: "Battery",
+    ch_power_hint: "Mean per 5 minutes. Grid: positive = import, negative = feed-in. Battery: positive = discharging, negative = charging.",
   },
   nl: {
     tab_overview: "Overzicht", tab_strings: "Strings", tab_battery: "Batterij", tab_stats: "Statistiek",
@@ -175,6 +258,34 @@ const I18N = {
     display: "Weergave", display_hint: "Wijzigen: dashboard bewerken → kaart bewerken (categorieën, weergave). Geldt alleen voor deze kaart.", shown: "getoond", hidden: "verborgen", zoom: "Zoom", stats_period: "Standaardperiode statistiek", start_tab: "Starttabblad", feedback: "Feedback en wensen",
     events: "Gebeurtenissen", events_none: "Geen gebeurtenissen sinds laden.", close: "Sluiten", read_only: "Alleen lezen",
     admin_only: "Alleen beheerders kunnen dit wijzigen.",
+    tab_forecast: "Voorspelling",
+    fc_title: "Zonnevoorspelling", fc_today: "Vandaag", fc_tomorrow: "Morgen", fc_sum: "Totaal", fc_string: "String {n}",
+    fc_raw: "Voorspelling", fc_adj: "Aangepast", fc_act: "Opgewekt", fc_band: "Bereik 10–90 %", fc_now: "Nu",
+    fc_t_raw: "Voorspelling ruw", fc_t_adj: "Aangepast (geleerd)", fc_t_act: "Tot nu opgewekt", fc_t_rest: "Nog verwacht", fc_t_peak: "Piek",
+    fc_loading: "Voorspelling wordt geladen …", fc_err: "De voorspelling kon niet worden geladen.", fc_off: "De voorspelling staat uit (Instellingen › Voorspelling).",
+    fc_nosrc: "Geen voorspellingsbron gevonden. Installeer Solcast of Forecast.Solar en laad daarna de integratie opnieuw.",
+    fc_srcerr: "De bron levert nu geen waarden", fc_old: "De voorspelling vereist integratie 1.2.0 of nieuwer.", fc_none: "Voor deze keuze is er nog geen voorspelling.",
+    fc_source: "Bron", fc_updated: "Bijgewerkt", fc_acc: "Nauwkeurigheid en leren", fc_factor: "Correctiefactor", fc_days: "Geldige leerdagen",
+    fc_sunny: "Factor heldere dagen", fc_mixed: "Factor wisselvallige dagen", fc_cloudy: "Factor bedekte dagen", fc_shape: "Dagverloop", fc_part_morning: "Ochtend", fc_part_midday: "Middag", fc_part_afternoon: "Namiddag",
+    fc_wape_raw: "Afwijking ruw", fc_wape_adj: "Afwijking aangepast (terugrekening)", fc_bias: "Tendens ruw", fc_hist: "Laatste dagen",
+    fc_h_fc: "Voorspelling", fc_h_adj: "Aangepast", fc_h_act: "Opgewekt",
+    fc_learn_none: "Nog niets geleerd. Leren begint zodra een dag met ochtendvoorspelling en volledige registratie is afgesloten. Volledig effect na {n} geldige dagen.",
+    fc_reset: "Leren resetten", fc_reset_ask: "Echt alles wat is geleerd wissen? Klik nogmaals om te bevestigen.",
+    fc_limit_hint: "Let op: wordt de installatie afgeregeld (terugleverlimiet, volle batterij), dan blijft de opbrengst onder de voorspelling. Dat verlaagt de factor.",
+    fc_settings: "Voorspelling", fc_src_auto: "Automatisch", fc_src_solcast: "Solcast", fc_src_forecast_solar: "Forecast.Solar", fc_src_off: "Uit",
+    fc_undamp: "Ongedempte Solcast-waarden gebruiken", fc_undamp_hint: "Alleen zinvol als Solcast zelf dempt (auto-demping). Anders leert Kostal Manager van de gedempte waarden.",
+    fc_map: "Toewijzing van strings", fc_unmapped: "Niet toegewezen", fc_save: "Opslaan", fc_refresh_now: "Nu vernieuwen", fc_map_hint: "Wijs elke string aan zijn dak toe, zodat strings apart en samen worden bekeken. De toewijzing geldt alleen voor de voorspelling.",
+    fc_not_avail: "niet gevonden",
+    fc_tile_title: "Zonnevoorspelling", fc_tile_today: "Vandaag", fc_tile_tomorrow: "Morgen", fc_tile_done: "opgewekt", fc_tile_rest: "nog verwacht", fc_tile_more: "Details",
+    fc_adv_low: "Morgen wordt weinig opbrengst verwacht: {kwh} kWh, slechts {ratio} % van het gemiddelde van de laatste dagen ({base} kWh). Overweeg het minimale laadniveau van de batterij vandaag te verhogen.",
+    fc_adv_high: "Morgen wordt veel opbrengst verwacht: {kwh} kWh, {ratio} % van het gemiddelde van de laatste dagen.", fc_adv_goto: "Minimaal laadniveau bekijken",
+    fc_lowratio: "Drempel \u201cweinig opbrengst morgen\u201d (% van recente dagen)", fc_lowratio_hint: "Ligt de aangepaste voorspelling voor morgen hieronder, dan verschijnt de batterijtip en staat de sensor \u201cVoorspelling morgen (beoordeling)\u201d op \u201claag\u201d. Er wordt niets automatisch aangepast.",
+    fc_pow: "Vermogen", fc_cumul: "Totaal (kWh)", fc_lim: "Afgeregeld (niet gebruikt)", fc_lim_info: "Afregeling herkend", fc_lim_days: "{n} dagen met uitgesloten tijdvakken", fc_lim_none: "niet herkend",
+    fc_week_title: "Voorspelling tegenover opbrengst (7 dagen)", fc_week_dev: "Afwijking", fc_week_none: "Nog geen afgesloten dagen.",
+    ch_energy: "Stroom", ch_power: "Vermogensprofiel", ch_today: "Vandaag", ch_prev: "Vorige dag", ch_next: "Volgende dag", ch_total: "Verbruik",
+    ch_loading: "Verloop wordt geladen …", ch_error: "Het verloop kon niet worden geladen.", ch_none: "Voor dit diagram ontbreken sensoren met langetermijnstatistieken. Schakel de Kostal-sensoren in (Instellingen).", ch_empty: "Geen waarden voor deze dag.",
+    ch_grid_in: "Afname", ch_grid_out: "Teruglevering", ch_bat_chg: "Batterij laden", ch_bat_dis: "Batterij ontladen", ch_home: "Huis", ch_grid: "Net", ch_battery: "Batterij",
+    ch_power_hint: "Gemiddelde per 5 minuten. Net: positief = afname, negatief = teruglevering. Batterij: positief = ontladen, negatief = laden.",
   },
 };
 
@@ -493,6 +604,8 @@ ha-card { padding:12px; overflow:hidden; }
 .tab.active { color:var(--primary-text-color); border-bottom-color:var(--plm-color-tab-active, var(--primary-color, #03a9f4)); }
 .tab .badge { position:absolute; top:2px; right:0; min-width:14px; height:14px; border-radius:7px; font-size:10px; line-height:14px; text-align:center; color:#fff; background:var(--plm-color-warning, var(--warning-color,#ff9800)); padding:0 3px; }
 @container plm (max-width: 480px) { .tab span.lbl { display:none; } .tab { flex:1 1 0; min-width:0; justify-content:center; padding:8px 4px; } }
+.tabs.compact { overflow-x:auto; scrollbar-width:none; }
+.tabs.compact::-webkit-scrollbar { display:none; }
 .tabs.compact .tab span.lbl { display:none; }
 .tabs.compact .tab { flex:1 1 0; min-width:0; justify-content:center; padding:8px 4px; }
 .seg.wrap { display:flex; flex-wrap:wrap; }
@@ -511,6 +624,48 @@ ha-card { padding:12px; overflow:hidden; }
 .banner.info { background:var(--plm-color-live-banner, var(--state-icon-active-color,#03a9f4)); }
 .hint { color:var(--secondary-text-color); font-size:.9em; padding:6px 0; }
 .section-title { font-weight:500; margin:14px 0 6px; display:flex; align-items:center; gap:8px; }
+.section-title.small { font-size:.9em; margin:10px 0 4px; color:var(--secondary-text-color); }
+.inp.wide { width:auto; max-width:60vw; min-width:120px; }
+.fcwrap { position:relative; padding:8px 6px 8px 6px; }
+.fcunit { position:absolute; left:8px; top:2px; }
+.fcbox { position:relative; width:100%; overflow:hidden; touch-action:pan-y; }
+.fcsvg { display:block; width:100%; height:auto; }
+.fcsvg .gl { stroke:var(--divider-color); stroke-width:1; }
+.fcsvg .ax { fill:var(--secondary-text-color); font-size:10px; }
+.fcsvg .band { fill:var(--plm-color-forecast, #8d99a6); opacity:.22; }
+.fcsvg .fcline { fill:none; stroke:var(--plm-color-forecast, #8d99a6); stroke-width:2; }
+.fcsvg .adjline { fill:none; stroke:var(--plm-color-forecast-adj, #00acc1); stroke-width:2.2; stroke-dasharray:6 3; }
+.fcsvg .actarea { fill:var(--plm-color-solar, #f5a623); opacity:.28; }
+.fcsvg .actline { fill:none; stroke:var(--plm-color-solar, #f5a623); stroke-width:2; }
+.fcsvg .nowl { stroke:var(--primary-text-color); stroke-width:1; stroke-dasharray:2 3; opacity:.6; }
+.fcsvg .hovl { stroke:var(--primary-text-color); stroke-width:1; opacity:.7; }
+.fctip { position:absolute; top:4px; background:var(--card-background-color,#fff); color:var(--primary-text-color); border:1px solid var(--divider-color); border-radius:6px; padding:4px 8px; font-size:.8em; line-height:1.35; pointer-events:none; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+.fctip[hidden] { display:none; }
+.fclegend span.bandkey::before { border-radius:2px; opacity:.35; background:var(--plm-color-forecast, #8d99a6); }
+.fclegend span:nth-child(1) { --c:var(--plm-color-forecast, #8d99a6); }
+.fclegend span:nth-child(2) { --c:var(--plm-color-forecast-adj, #00acc1); }
+.fchist { display:grid; grid-template-columns:repeat(auto-fit,minmax(36px,1fr)); gap:6px; height:110px; margin-bottom:4px; }
+.fchcol { display:flex; flex-direction:column; min-width:0; }
+.fchbars { flex:1; display:flex; align-items:flex-end; gap:2px; }
+.fchbars i { flex:1; background:var(--c); border-radius:2px 2px 0 0; min-height:2px; }
+.fcaccin:empty { display:none; }
+.fcsvg .limr { fill:var(--plm-color-warning, #ff9800); opacity:.16; }
+.fclegend span.limkey::before { background:var(--plm-color-warning, #ff9800); opacity:.5; border-radius:2px; }
+.fcsvg .gl.zero { stroke:var(--secondary-text-color); opacity:.6; }
+.fcsvg .hlr { fill:var(--primary-text-color); opacity:.08; }
+.fcbar { display:flex; flex-wrap:wrap; gap:0 12px; }
+.fchist.wk { height:130px; }
+.fctile h4 { margin-bottom:6px; }
+.fctiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+.fct .k { color:var(--secondary-text-color); font-size:.85em; }
+.fct .v { font-size:1.2em; font-weight:600; }
+.fcadv { display:flex; align-items:center; gap:10px; justify-content:space-between; margin-bottom:10px; }
+.chnav { display:flex; align-items:center; gap:8px; margin:4px 0; }
+.chnav .grow { text-align:center; font-weight:500; }
+.chlegend { margin-top:6px; }
+.chk { border:1px solid var(--divider-color); background:none; color:var(--primary-text-color); border-radius:14px; padding:2px 10px; font:inherit; font-size:.85em; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+.chk::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--c); }
+.chk.off { opacity:.45; text-decoration:line-through; }
 .msw-slot { display:inline-flex; align-items:center; }
 .msw-slot:empty, .msw-slot[hidden] { display:none; }
 .flow { position:relative; width:100%; max-width:480px; margin:0 auto 8px; aspect-ratio:5/2.7; }
@@ -605,6 +760,19 @@ class PlenticoreManagerCard extends HTMLElement {
     this._unsub = null;
     this._sig = "";
     this._period = null;
+    this._fc = null;
+    this._fcV = 0;
+    this._fcDay = "today";
+    this._fcSeries = "sum";
+    this._fcDraft = null;
+    this._fcHover = null;
+    this._cw = 0;
+    this._fcCum = false;
+    this._ch = null;
+    this._chV = 0;
+    this._chDay = 0;
+    this._chHide = new Set();
+    this._chHoverIdx = {};
   }
 
   static getConfigElement() { return document.createElement(EDITOR_TAG); }
@@ -636,7 +804,11 @@ class PlenticoreManagerCard extends HTMLElement {
     if (this._hass && !this._unsub) this._connect();
     if (this._hass && !this._mswAbmelden) this._mswAbmelden = MswMerker.hoeren(() => this._fillMsw());
     if (typeof ResizeObserver !== "undefined" && !this._ro) {
-      this._ro = new ResizeObserver(() => this._fitTabs());
+      this._ro = new ResizeObserver(() => {
+        this._fitTabs();
+        const w = Math.round(this.clientWidth);
+        if (w && Math.abs(w - this._cw) > 8 && this.shadowRoot.querySelector("[data-fcbox],[data-chbox]")) { this._cw = w; this._sig = ""; this._render(); }
+      });
       this._ro.observe(this);
     }
   }
@@ -644,6 +816,7 @@ class PlenticoreManagerCard extends HTMLElement {
     this._disconnect();
     if (this._mswAbmelden) { this._mswAbmelden(); this._mswAbmelden = null; }
     if (this._ro) { this._ro.disconnect(); this._ro = null; }
+    clearTimeout(this._reconnect);
   }
 
   /* Tab-Leiste ohne Scrollbalken: passen die Beschriftungen nicht, bleiben nur die Symbole */
@@ -652,6 +825,14 @@ class PlenticoreManagerCard extends HTMLElement {
     if (!t) return;
     t.classList.remove("compact");
     if (t.scrollWidth > t.clientWidth + 1) t.classList.add("compact");
+    // Symbole (ha-icon) und Schrift sind oft erst nach dem Zeichnen fertig: danach noch einmal messen
+    if (!this._fitLater) {
+      this._fitLater = true;
+      const again = () => { this._fitLater = false; const tt = this.shadowRoot && this.shadowRoot.querySelector(".tabs"); if (!tt) return; tt.classList.remove("compact"); if (tt.scrollWidth > tt.clientWidth + 1) tt.classList.add("compact"); };
+      requestAnimationFrame(() => requestAnimationFrame(again));
+      setTimeout(again, 400);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(again).catch(() => {});
+    }
   }
 
   _disconnect() {
@@ -666,6 +847,12 @@ class PlenticoreManagerCard extends HTMLElement {
       if (this._config.entry_id) msg.entry_id = this._config.entry_id;
       this._unsub = await this._hass.connection.subscribeMessage((ev) => {
         if (ev && ev.event === "snapshot") { this._snap = ev.data; this._err = null; this._render(); }
+        else if (ev && ev.event === "closed") {
+          // Die Integration wurde neu geladen: nach kurzer Pause neu abonnieren
+          this._disconnect();
+          clearTimeout(this._reconnect);
+          this._reconnect = setTimeout(() => this._connect(), 1500);
+        }
       }, msg);
     } catch (e) {
       this._err = e && e.code === "not_found" ? "err_not_found" : "err_conn";
@@ -725,10 +912,14 @@ class PlenticoreManagerCard extends HTMLElement {
     if (this._mswOffen()) { this._mswWartet = true; return; }
     const tabs = this._visibleTabs();
     const tab = this._currentTab(tabs);
-    const sig = JSON.stringify([this._snap, this._err, tab, this._popup, this._confirm, this._period, this._lang, this._toast, this._events.length, this._config, this._hist, this._histMetric]);
+    const sig = JSON.stringify([this._snap, this._err, tab, this._popup, this._confirm, this._period, this._lang, this._toast, this._events.length, this._config, this._hist, this._histMetric, this._fcV, this._fcDay, this._fcSeries, this._fcDraft, this._fcCum, this._chV, this._chDay, [...this._chHide].join(",")]);
     if (sig === this._sig) return;
     this._sig = sig;
     const keep = this._captureUi();
+    // Beim Neuzeichnen wird die Karte kurz leer: Höhe halten, sonst springt die Seite nach oben
+    const holdH = this.offsetHeight;
+    if (holdH) this.style.minHeight = `${holdH}px`;
+    clearTimeout(this._holdTimer);
     const s = this._snap;
     let body = "";
     if (this._err) body = `<div class="banner error">${esc(this._t(this._err))}</div>`;
@@ -748,6 +939,9 @@ class PlenticoreManagerCard extends HTMLElement {
     this._fillMsw();
     this._fitTabs();
     this._restoreUi(keep);
+    this._fcAfterRender();
+    this._chAfterRender();
+    this._holdTimer = setTimeout(() => { this.style.minHeight = ""; }, 600);
   }
 
   /* ---------- Rückmeldung (Regelwerk 0.4 bis 0.13) ---------- */
@@ -811,7 +1005,7 @@ class PlenticoreManagerCard extends HTMLElement {
 
   _renderBody(tab) {
     const s = this._snap;
-    const fn = { overview: "_tabOverview", strings: "_tabStrings", battery: "_tabBattery", stats: "_tabStats", ksem: "_tabKsem", settings: "_tabSettings" }[tab];
+    const fn = { overview: "_tabOverview", strings: "_tabStrings", battery: "_tabBattery", stats: "_tabStats", forecast: "_tabForecast", ksem: "_tabKsem", settings: "_tabSettings" }[tab];
     const notice = tab !== "settings" && s.found === 0 ? `<div class="banner warning">${esc(this._t("no_data"))}</div>` : "";
     return notice + this[fn]();
   }
@@ -869,7 +1063,7 @@ class PlenticoreManagerCard extends HTMLElement {
     const st = v.inverter_state; if (st && st.ok) tiles.push(this._tile(this._t("inverter_state"), esc(st.v)));
     const em = v.energy_manager_state; if (em && em.ok) tiles.push(this._tile(this._t("em_state"), esc(em.v)));
     const er = v.active_errors; if (er && er.ok && Number(er.v) > 0) tiles.push(this._tile(this._t("errors"), `<span class="err">${esc(er.v)}</span>`));
-    return `${diagram}${stack}<div class="tiles">${tiles.join("")}</div>`;
+    return `${diagram}${this._fcTile()}${stack}<div class="tiles">${tiles.join("")}</div>`;
   }
 
   /* ---------- Strings ---------- */
@@ -966,8 +1160,216 @@ class PlenticoreManagerCard extends HTMLElement {
       const mx = Math.max(...bb.map((x) => x[1]), 0);
       cards.push(`<div class="card2"><h4><ha-icon icon="mdi:battery-charging"></ha-icon>${esc(this._t("st_battery"))}</h4>${bb.map((x) => this._hbar(x[0], x[1], mx, x[2])).join("")}${eff !== null && eff !== undefined ? `<div class="section-title" style="margin-top:8px">${esc(this._t("st_efficiency"))}${this._mswSlot("efficiency")}</div><div class="settings-line"><span class="l">${esc(this._t("st_efficiency_hint"))}</span><span class="r">${esc(this._fmt(eff, "%"))}</span></div>` : ""}</div>`);
     }
-    const chart = this._expOn("history7") ? this._histChart() : "";
-    return `${seg}${cards.length ? cards.join("") : `<div class="hint">${esc(this._t("no_data"))}</div>${this._enableBtn()}`}${chart}`;
+    const chart = (this._expOn("history7") ? this._histChart() : "") + (this._expOn("forecast_week") ? this._fcWeek() : "");
+    return `${this._chartBlock()}${seg}${cards.length ? cards.join("") : `<div class="hint">${esc(this._t("no_data"))}</div>${this._enableBtn()}`}${chart}`;
+  }
+
+
+  /* ---------- Wochenvergleich Prognose gegen Erzeugung (experimentell) ---------- */
+  _fcWeek() {
+    const head = `<div class="section-title"><ha-icon icon="mdi:calendar-week"></ha-icon>${esc(this._t("fc_week_title"))}${this._mswSlot("forecast_week")}</div>`;
+    if (!this._snap.forecast) return "";
+    const st = this._fcState();
+    if (!st.d || !st.d.series || !st.d.series.length) return `${head}<div class="hint">${esc(st.note || this._t("fc_week_none"))}</div>`;
+    const sum = st.d.series.find((x) => x.key === "sum") || st.d.series[0];
+    const hist = (sum.history || []).slice(-7);
+    if (!hist.length) return `${head}<div class="hint">${esc(this._t("fc_week_none"))}</div>`;
+    const mx = Math.max(0.1, ...hist.map((h) => Math.max(h.fc, h.act, h.adj || 0)));
+    let dayFmt; try { dayFmt = new Intl.DateTimeFormat(this._lang && this._lang.startsWith("sr") ? "en" : (this._lang || "en"), { weekday: "short" }); } catch (e) { dayFmt = new Intl.DateTimeFormat("en", { weekday: "short" }); }
+    const bar = (v, c) => (v === null || v === undefined ? "" : `<i style="height:${Math.max(2, (v / mx) * 100)}%;--c:${c}"></i>`);
+    const cols = hist.map((h) => {
+      const dev = h.fc > 0 ? ((h.act - h.fc) / h.fc) * 100 : null;
+      return `<div class="fchcol" title="${esc(`${this._t("fc_h_fc")} ${this._fmt(h.fc, "kWh")} · ${this._t("fc_h_adj")} ${h.adj === null || h.adj === undefined ? "–" : this._fmt(h.adj, "kWh")} · ${this._t("fc_h_act")} ${this._fmt(h.act, "kWh")}${h.lim ? " · " + this._t("fc_lim") : ""}`)}"><div class="h7val">${dev === null ? "" : esc(`${dev > 0 ? "+" : ""}${this._n(dev, 0)} %`)}</div><div class="fchbars">${bar(h.fc, this._fcColor("raw"))}${bar(h.adj, this._fcColor("adj"))}${bar(h.act, this._col("solar"))}</div><div class="h7day">${esc(dayFmt.format(new Date(h.d + "T12:00:00")))}</div></div>`;
+    }).join("");
+    const legend = `<div class="legend"><span style="--c:${this._fcColor("raw")}">${esc(this._t("fc_h_fc"))}</span><span style="--c:${this._fcColor("adj")}">${esc(this._t("fc_h_adj"))}</span><span style="--c:${this._col("solar")}">${esc(this._t("fc_h_act"))}</span></div>`;
+    const sf = hist.reduce((a, h) => a + h.fc, 0), sa = hist.reduce((a, h) => a + h.act, 0);
+    return `${head}<div class="card2"><div class="fchist wk">${cols}</div>${legend}${this._line(this._t("fc_week_dev"), esc(sf > 0 ? `${sa - sf > 0 ? "+" : ""}${this._n(((sa - sf) / sf) * 100, 1)} %` : "–"))}</div>`;
+  }
+
+  /* ---------- Verlaufsdiagramme: Strom je Stunde und Leistungsprofil (experimentell) ---------- */
+  _chDate() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + this._chDay); return d; }
+  _chFetch() {
+    const src = this._snap.charts;
+    if (!src || !this._hass || typeof this._hass.callWS !== "function") return;
+    const start = this._chDate(), end = new Date(start); end.setDate(end.getDate() + 1);
+    const key = `${start.getTime()}|${JSON.stringify(src)}`;
+    const c = this._ch;
+    if (c && c.key === key && (c.loading || Date.now() - c.ts < (this._chDay === 0 ? 120000 : 3600000))) return;
+    this._ch = { key, loading: true, ts: Date.now(), data: c && c.key === key ? c.data : null, error: false };
+    const q = (ids, period, types, units) => (ids.length ? this._hass.callWS({ type: "recorder/statistics_during_period", start_time: start.toISOString(), end_time: end.toISOString(), statistic_ids: ids, period, types, units }) : Promise.resolve({}));
+    Promise.all([q(Object.values(src.energy || {}), "hour", ["change"], { energy: "kWh" }), q(Object.values(src.power || {}), "5minute", ["mean"], { power: "W" })])
+      .then(([e, p]) => { this._ch = { key, loading: false, ts: Date.now(), data: this._chBuild(e, p, src, start), error: false }; this._chV++; this._render(); })
+      .catch(() => { this._ch = { key, loading: false, ts: Date.now(), data: null, error: true }; this._chV++; this._render(); });
+  }
+  _chBuild(e, p, src, start) {
+    const t0 = start.getTime();
+    const fill = (res, id, field, unitMs, len) => {
+      const out = new Array(len).fill(null);
+      for (const r of (res && res[id]) || []) {
+        const t = typeof r.start === "number" ? r.start : Date.parse(r.start);
+        const i = Math.round((t - t0) / unitMs);
+        const v = r[field];
+        if (i >= 0 && i < len && typeof v === "number" && Number.isFinite(v)) out[i] = v;
+      }
+      return out;
+    };
+    const energy = {}, power = {};
+    for (const [m, id] of Object.entries(src.energy || {})) energy[m] = fill(e, id, "change", 3600000, 24);
+    for (const [m, id] of Object.entries(src.power || {})) power[m] = fill(p, id, "mean", 300000, 289);
+    return { energy, power };
+  }
+  _chState() {
+    this._chFetch();
+    const c = this._ch;
+    if (!c || (c.loading && !c.data)) return { note: this._t("ch_loading") };
+    if (c.error || !c.data) return { note: this._t("ch_error") };
+    return { data: c.data };
+  }
+  _chartBlock() {
+    const en = this._expOn("energy_chart"), pw = this._expOn("power_profile");
+    if (!en && !pw) return "";
+    let dayFmt; try { dayFmt = new Intl.DateTimeFormat(this._lang && this._lang.startsWith("sr") ? "en" : (this._lang || "en"), { weekday: "short", day: "numeric", month: "short" }); } catch (e) { dayFmt = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short" }); }
+    const nav = `<div class="chnav"><button class="btn small" data-chnav="-1" title="${esc(this._t("ch_prev"))}">‹</button><span class="grow">${esc(this._chDay === 0 ? this._t("ch_today") : dayFmt.format(this._chDate()))}</span><button class="btn small" data-chnav="1" ${this._chDay >= 0 ? "disabled" : ""} title="${esc(this._t("ch_next"))}">›</button>${this._chDay !== 0 ? `<button class="btn small" data-chnav="0">${esc(this._t("ch_today"))}</button>` : ""}</div>`;
+    return `${nav}${en ? this._energyChart() : ""}${pw ? this._powerChart() : ""}`;
+  }
+  _niceTicks(min, max, count = 4) {
+    const span = Math.max(max - min, 1e-9), raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+    const lo = Math.floor(min / step - 1e-9) * step, hi = Math.ceil(max / step - 1e-9) * step;
+    const ticks = [];
+    for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v / step) * step);
+    return { lo, hi, ticks, step };
+  }
+  _chToggle(prefix, defs) {
+    return `<div class="legend chlegend">${defs.map((d) => `<button class="chk ${this._chHide.has(prefix + d.k) ? "off" : ""}" data-chk="${prefix}${d.k}" style="--c:${d.c}">${esc(d.label)}</button>`).join("")}</div>`;
+  }
+  _energyChart() {
+    const title = (chip) => `<div class="section-title"><ha-icon icon="mdi:chart-bar-stacked"></ha-icon><span class="grow">${esc(this._t("ch_energy"))}</span>${this._mswSlot("energy_chart")}${chip || ""}</div>`;
+    const src = this._snap.charts;
+    if (!src || !Object.keys(src.energy || {}).length) return `${title()}<div class="hint">${esc(this._t("ch_none"))}</div>`;
+    const st = this._chState();
+    if (st.note) return `${title()}<div class="hint">${esc(st.note)}</div>`;
+    const e = st.data.energy;
+    const add = (...arrs) => { const a = arrs.filter(Boolean); if (!a.length) return null; return Array.from({ length: 24 }, (_, i) => (a.some((x) => x[i] !== null) ? a.reduce((t, x) => t + (x[i] || 0), 0) : null)); };
+    const defs = [
+      { k: "solar", arr: e.solar, c: this._col("solar"), sign: 1, label: this._t("solar") },
+      { k: "grid_in", arr: e.ksem_in || add(e.grid_in, e.bat_charge_grid), c: this._col("grid"), sign: 1, label: this._t("ch_grid_in") },
+      { k: "bat_dis", arr: e.bat_discharge, c: this._col("battery"), sign: 1, label: this._t("ch_bat_dis") },
+      { k: "grid_out", arr: e.ksem_out || e.grid_out, c: this._col("grid"), sign: -1, label: this._t("ch_grid_out"), alpha: 0.5 },
+      { k: "bat_chg", arr: add(e.bat_charge_pv, e.bat_charge_grid), c: this._col("battery"), sign: -1, label: this._t("ch_bat_chg"), alpha: 0.5 },
+    ].filter((d) => d.arr);
+    const home = e.home ? e.home.reduce((a, v) => a + (v || 0), 0) : null;
+    const chip = home !== null ? `<span class="pill" title="${esc(this._t("ch_total"))}">${esc(this._fmt(home, "kWh"))}</span>` : "";
+    if (!defs.some((d) => d.arr.some((v) => v !== null))) return `${title(chip)}<div class="hint">${esc(this._t("ch_empty"))}</div>`;
+    const vis = defs.filter((d) => !this._chHide.has("e:" + d.k));
+    const W = Math.max(260, this._cw || Math.round(this.clientWidth) || 360), H = 220, L = 34, R = 8, T = 10, B = 24;
+    const pos = Array.from({ length: 24 }, (_, h) => vis.filter((d) => d.sign > 0).reduce((a, d) => a + Math.max(0, d.arr[h] || 0), 0));
+    const neg = Array.from({ length: 24 }, (_, h) => vis.filter((d) => d.sign < 0).reduce((a, d) => a + Math.max(0, d.arr[h] || 0), 0));
+    const tk = this._niceTicks(-Math.max(0, ...neg), Math.max(0.5, ...pos));
+    const y = (v) => T + (1 - (v - tk.lo) / (tk.hi - tk.lo)) * (H - T - B);
+    const bw = (W - L - R) / 24;
+    const dec = tk.step < 0.1 ? 2 : tk.step < 1 ? 1 : 0;
+    const grid = tk.ticks.map((v) => `<line class="gl${Math.abs(v) < 1e-9 ? " zero" : ""}" x1="${L}" y1="${y(v).toFixed(1)}" x2="${W - R}" y2="${y(v).toFixed(1)}"/><text class="ax" x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${esc(this._n(v, dec))}</text>`).join("")
+      + Array.from({ length: 24 }, (_, h) => (h % 4 === 0 ? `<text class="ax" x="${(L + h * bw).toFixed(1)}" y="${H - 8}" text-anchor="middle">${h}:00</text>` : "")).join("");
+    const bars = [];
+    for (let h = 0; h < 24; h++) {
+      let up = 0, dn = 0;
+      for (const d of vis) {
+        const v = Math.max(0, d.arr[h] || 0);
+        if (!v) continue;
+        const x0 = L + h * bw + bw * 0.12, w = bw * 0.76;
+        if (d.sign > 0) { bars.push(`<rect x="${x0.toFixed(1)}" y="${y(up + v).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0.5, y(up) - y(up + v)).toFixed(1)}" fill="${d.c}" fill-opacity="${d.alpha || 0.85}" rx="1.5"/>`); up += v; }
+        else { bars.push(`<rect x="${x0.toFixed(1)}" y="${y(dn).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0.5, y(dn - v) - y(dn)).toFixed(1)}" fill="${d.c}" fill-opacity="${d.alpha || 0.85}" rx="1.5"/>`); dn -= v; }
+      }
+    }
+    const svg = `<svg class="fcsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(this._t("ch_energy"))}">${grid}${bars.join("")}<rect data-chhl x="0" y="${T}" width="${bw.toFixed(1)}" height="${H - T - B}" class="hlr" style="display:none"/></svg>`;
+    return `${title(chip)}<div class="card2 fcwrap"><div class="meta fcunit">kWh</div><div class="fcbox" data-chbox="energy" data-mode="bar" data-n="24" data-l="${L}" data-r="${R}" data-w="${W}">${svg}<div class="fctip" data-chtip hidden></div></div>${this._chToggle("e:", defs)}</div>`;
+  }
+  _powerChart() {
+    const title = `<div class="section-title"><ha-icon icon="mdi:chart-line"></ha-icon><span class="grow">${esc(this._t("ch_power"))}</span>${this._mswSlot("power_profile")}</div>`;
+    const src = this._snap.charts;
+    if (!src || !Object.keys(src.power || {}).length) return `${title}<div class="hint">${esc(this._t("ch_none"))}</div>`;
+    const st = this._chState();
+    if (st.note) return `${title}<div class="hint">${esc(st.note)}</div>`;
+    const p = st.data.power;
+    const defs = [
+      { k: "solar", arr: p.solar, c: this._col("solar"), label: this._t("solar"), area: true },
+      { k: "home", arr: p.home, c: this._col("home"), label: this._t("ch_home") },
+      { k: "grid", arr: p.grid, c: this._col("grid"), label: this._t("ch_grid") },
+      { k: "battery", arr: p.battery, c: this._col("battery"), label: this._t("ch_battery") },
+    ].filter((d) => d.arr);
+    if (!defs.some((d) => d.arr.some((v) => v !== null))) return `${title}<div class="hint">${esc(this._t("ch_empty"))}</div>`;
+    const vis = defs.filter((d) => !this._chHide.has("p:" + d.k));
+    const W = Math.max(260, this._cw || Math.round(this.clientWidth) || 360), H = 230, L = 38, R = 8, T = 10, B = 24;
+    const vals = vis.flatMap((d) => d.arr.filter((v) => v !== null));
+    const tk = this._niceTicks(Math.min(0, ...(vals.length ? vals : [0])) / 1000, Math.max(0.5, ...(vals.length ? vals : [0])) / 1000);
+    const y = (w) => T + (1 - (w / 1000 - tk.lo) / (tk.hi - tk.lo)) * (H - T - B);
+    const x = (i) => L + (i / 288) * (W - L - R);
+    const dec = tk.step < 0.1 ? 2 : tk.step < 1 ? 1 : 0;
+    const grid = tk.ticks.map((v) => `<line class="gl${Math.abs(v) < 1e-9 ? " zero" : ""}" x1="${L}" y1="${y(v * 1000).toFixed(1)}" x2="${W - R}" y2="${y(v * 1000).toFixed(1)}"/><text class="ax" x="${L - 4}" y="${(y(v * 1000) + 3).toFixed(1)}" text-anchor="end">${esc(this._n(v, dec))}</text>`).join("")
+      + Array.from({ length: 6 }, (_, k) => `<text class="ax" x="${x(k * 48).toFixed(1)}" y="${H - 8}" text-anchor="middle">${k * 4}:00</text>`).join("");
+    const paths = vis.map((d) => {
+      let line = "", pen = false;
+      d.arr.forEach((v, i) => { if (v === null) { pen = false; return; } line += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; });
+      let area = "";
+      if (d.area) {
+        let seg = [];
+        const flush = () => { if (seg.length > 1) area += `M${x(seg[0]).toFixed(1)},${y(0).toFixed(1)}${seg.map((i) => `L${x(i).toFixed(1)},${y(d.arr[i]).toFixed(1)}`).join("")}L${x(seg[seg.length - 1]).toFixed(1)},${y(0).toFixed(1)}Z`; seg = []; };
+        d.arr.forEach((v, i) => { if (v === null) flush(); else seg.push(i); });
+        flush();
+      }
+      return `${area ? `<path d="${area}" fill="${d.c}" fill-opacity=".25"/>` : ""}<path d="${line}" fill="none" stroke="${d.c}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    }).join("");
+    const nowIdx = this._chDay === 0 ? Math.round(((new Date().getHours() * 60 + new Date().getMinutes()) / 1440) * 288) : null;
+    const nowl = nowIdx !== null ? `<line class="nowl" x1="${x(nowIdx).toFixed(1)}" y1="${T}" x2="${x(nowIdx).toFixed(1)}" y2="${H - B}"/>` : "";
+    const svg = `<svg class="fcsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(this._t("ch_power"))}">${grid}${paths}${nowl}<line data-chhl class="hovl" x1="0" y1="${T}" x2="0" y2="${H - B}" style="display:none"/></svg>`;
+    return `${title}<div class="card2 fcwrap"><div class="meta fcunit">kW</div><div class="fcbox" data-chbox="power" data-mode="line" data-n="289" data-l="${L}" data-r="${R}" data-w="${W}">${svg}<div class="fctip" data-chtip hidden></div></div>${this._chToggle("p:", defs)}<div class="meta">${esc(this._t("ch_power_hint"))}</div></div>`;
+  }
+  _chAfterRender() {
+    this.shadowRoot.querySelectorAll("[data-chbox]").forEach((box) => {
+      const kind = box.dataset.chbox, svg = box.querySelector("svg");
+      const set = (cx) => {
+        const r = svg.getBoundingClientRect(), W = Number(box.dataset.w), L = Number(box.dataset.l), R = Number(box.dataset.r), n = Number(box.dataset.n);
+        const px = ((cx - r.left) / r.width) * W;
+        const i = box.dataset.mode === "bar" ? Math.floor((px - L) / ((W - L - R) / n)) : Math.round(((px - L) / (W - L - R)) * (n - 1));
+        if (i < 0 || i >= n) { this._chHoverIdx[kind] = null; this._chShow(box, null); return; }
+        this._chHoverIdx[kind] = i;
+        this._chShow(box, i);
+      };
+      svg.addEventListener("pointermove", (e) => set(e.clientX));
+      svg.addEventListener("pointerdown", (e) => set(e.clientX));
+      svg.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { this._chHoverIdx[kind] = null; this._chShow(box, null); } });
+      if (this._chHoverIdx[kind] !== null && this._chHoverIdx[kind] !== undefined) this._chShow(box, this._chHoverIdx[kind]);
+    });
+  }
+  _chShow(box, i) {
+    const hl = box.querySelector("[data-chhl]"), tip = box.querySelector("[data-chtip]");
+    if (i === null) { hl.style.display = "none"; tip.hidden = true; return; }
+    const data = this._ch && this._ch.data;
+    if (!data) return;
+    const W = Number(box.dataset.w), L = Number(box.dataset.l), R = Number(box.dataset.r), n = Number(box.dataset.n);
+    const kind = box.dataset.chbox;
+    let rows = [], xx;
+    if (kind === "energy") {
+      const bw = (W - L - R) / n;
+      hl.setAttribute("x", L + i * bw); hl.style.display = "";
+      xx = L + (i + 0.5) * bw;
+      const e = data.energy;
+      const sum = (...a) => { const v = a.filter(Boolean).map((x) => x[i]).filter((x) => x !== null && x !== undefined); return v.length ? v.reduce((t, x) => t + x, 0) : null; };
+      const items = [[this._t("solar"), e.solar && e.solar[i]], [this._t("ch_grid_in"), e.ksem_in ? e.ksem_in[i] : sum(e.grid_in, e.bat_charge_grid)], [this._t("ch_bat_dis"), e.bat_discharge && e.bat_discharge[i]], [this._t("ch_grid_out"), e.ksem_out ? e.ksem_out[i] : e.grid_out && e.grid_out[i]], [this._t("ch_bat_chg"), sum(e.bat_charge_pv, e.bat_charge_grid)], [this._t("ch_total"), e.home && e.home[i]]];
+      rows = [`<b>${String(i).padStart(2, "0")}:00–${String(i + 1).padStart(2, "0")}:00</b>`, ...items.filter((x) => x[1] !== null && x[1] !== undefined).map((x) => `${esc(x[0])}: ${esc(this._fmt(x[1], "kWh"))}`)];
+    } else {
+      xx = L + (i / (n - 1)) * (W - L - R);
+      hl.setAttribute("x1", xx); hl.setAttribute("x2", xx); hl.style.display = "";
+      const mins = i * 5, p = data.power;
+      const items = [[this._t("solar"), p.solar], [this._t("ch_home"), p.home], [this._t("ch_grid"), p.grid], [this._t("ch_battery"), p.battery]];
+      rows = [`<b>${String(Math.floor(mins / 60) % 24).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}</b>`, ...items.filter((x) => x[1] && x[1][i] !== null).map((x) => `${esc(x[0])}: ${esc(this._fmt(x[1][i], "W"))}`)];
+    }
+    tip.innerHTML = rows.join("<br>");
+    tip.hidden = false;
+    const pct = (xx / W) * 100;
+    tip.style.left = pct > 60 ? "auto" : `${pct}%`;
+    tip.style.right = pct > 60 ? `${100 - pct}%` : "auto";
   }
 
   /* ---------- 7-Tage-Diagramm (experimentell) ---------- */
@@ -1025,6 +1427,243 @@ class PlenticoreManagerCard extends HTMLElement {
     }).join("");
     const sum = real.reduce((a, b) => a + b, 0);
     return `${head}${chips}<div class="card2"><div class="h7">${bars}</div>${this._line(this._t("h7_sum"), esc(this._fmt(sum, "kWh")))}${this._line(this._t("h7_avg"), esc(this._fmt(sum / real.length, "kWh")))}</div>`;
+  }
+
+
+  /* ---------- Prognose-Kachel und Hinweis zur Batterie (experimentell) ---------- */
+  _fcTile() {
+    const f = this._snap.forecast, t = f && f.tile;
+    if (!t || !this._expOn("forecast_tile")) return "";
+    const td = t.today, tm = t.tomorrow;
+    const kwh = (v) => (v === null || v === undefined ? "–" : this._fmt(v, "kWh"));
+    const cAdj = this._fcColor("adj");
+    let today = "";
+    if (td) {
+      const goal = td.adj_kwh ?? td.fc_kwh;
+      const act = td.act_kwh;
+      const pct = goal > 0 && act !== undefined && act !== null ? Math.min(100, (act / goal) * 100) : null;
+      today = `<div class="fct"><div class="k">${esc(this._t("fc_tile_today"))}</div><div class="v">${esc(kwh(goal))}</div>
+        ${pct !== null ? `<div class="bar"><i style="width:${pct}%;--c:${this._col("solar")}"></i></div>` : ""}
+        <div class="meta">${act !== undefined && act !== null ? `${esc(kwh(act))} ${esc(this._t("fc_tile_done"))}` : ""}${td.remaining_kwh !== undefined && td.remaining_kwh !== null ? ` · ${esc(kwh(td.remaining_kwh))} ${esc(this._t("fc_tile_rest"))}` : ""}</div></div>`;
+    }
+    const tomorrow = tm ? `<div class="fct"><div class="k">${esc(this._t("fc_tile_tomorrow"))}</div><div class="v" style="color:${cAdj}">${esc(kwh(tm.adj_kwh ?? tm.fc_kwh))}</div><div class="meta">${esc(this._t("fc_raw"))} ${esc(kwh(tm.fc_kwh))}</div></div>` : "";
+    return `<div class="card2 fctile"><h4><ha-icon icon="mdi:solar-power"></ha-icon><span class="grow">${esc(this._t("fc_tile_title"))}</span>${this._mswSlot("forecast_tile")}<button class="btn small" data-tab="forecast">${esc(this._t("fc_tile_more"))}</button></h4><div class="fctiles">${today}${tomorrow}</div></div>${this._fcAdvice()}`;
+  }
+  _fcAdvice() {
+    const f = this._snap.forecast, r = f && f.tile && f.tile.rating;
+    if (!r || !this._expOn("forecast_advice") || r.level === "normal") return "";
+    const vars = { kwh: this._n(r.tomorrow_kwh, 1), ratio: this._n(r.ratio, 0), base: this._n(r.base_kwh, 1) };
+    if (r.level === "high") return `<div class="banner info fcadv">${esc(this._t("fc_adv_high", vars))} ${this._mswSlot("forecast_advice")}</div>`;
+    return `<div class="banner warning fcadv"><div>${esc(this._t("fc_adv_low", vars))} ${this._mswSlot("forecast_advice")}</div>${this._config.read_only ? "" : `<button class="btn small" data-gotoplant="1">${esc(this._t("fc_adv_goto"))}</button>`}</div>`;
+  }
+
+  /* ---------- Prognose (experimentell) ---------- */
+  _fcFetch(force) {
+    if (!this._hass || typeof this._hass.callWS !== "function") return;
+    const rev = this._snap && this._snap.forecast ? this._snap.forecast.rev : null;
+    const f = this._fc;
+    const stale = !f || force || (f.rev !== rev) || (Date.now() - f.ts > 60000);
+    if (!stale || (f && f.loading)) return;
+    this._fc = { ...(f || {}), loading: true, ts: f ? f.ts : 0 };
+    const msg = { type: `${WS}/forecast` };
+    if (this._config.entry_id) msg.entry_id = this._config.entry_id;
+    this._hass.callWS(msg)
+      .then((d) => { this._fc = { data: d, rev: d.rev, ts: Date.now(), loading: false, error: false }; this._fcV++; this._render(); })
+      .catch(() => { this._fc = { data: f ? f.data : null, rev, ts: Date.now(), loading: false, error: true }; this._fcV++; this._render(); });
+  }
+  _fcState() {
+    const s = this._snap;
+    if (!s.forecast) return { note: this._t("fc_old") };
+    this._fcFetch(false);
+    const f = this._fc;
+    if (!f || (f.loading && !f.data)) return { note: this._t("fc_loading") };
+    if (f.error && !f.data) return { note: this._t("fc_err") };
+    const d = f.data;
+    if (d.status === "off") return { note: this._t("fc_off"), d };
+    if (d.status === "no_source") return { note: this._t("fc_nosrc"), d };
+    if (d.status === "error") return { note: `${this._t("fc_srcerr")}${d.error ? ": " + d.error : ""}`, d };
+    return { d };
+  }
+  _fcTime(slot) { const h = Math.floor(slot / 2), m = slot % 2 ? "30" : "00"; return `${String(h).padStart(2, "0")}:${m}`; }
+  _tabForecast() {
+    const st = this._fcState();
+    const head = `<div class="section-title"><ha-icon icon="mdi:chart-areaspline"></ha-icon>${esc(this._t("fc_title"))}${this._mswSlot("forecast")}</div>`;
+    if (!st.d || !st.d.series || !st.d.series.length) return `${head}<div class="hint">${esc(st.note || this._t("fc_none"))}</div>`;
+    const d = st.d;
+    const series = d.series;
+    const cur = series.find((x) => x.key === this._fcSeries) || series[0];
+    const day = this._fcDay === "tomorrow" ? "tomorrow" : "today";
+    const sChips = series.length > 1 ? `<div class="seg wrap">${series.map((x) => `<button data-fcseries="${x.key}" class="${x.key === cur.key ? "on" : ""}">${esc(x.key === "sum" ? this._t("fc_sum") : this._t("fc_string", { n: x.n }) + (x.site ? " · " + x.site : ""))}</button>`).join("")}</div>` : "";
+    const cumChips = `<div class="seg"><button data-fccum="0" class="${this._fcCum ? "" : "on"}">${esc(this._t("fc_pow"))}</button><button data-fccum="1" class="${this._fcCum ? "on" : ""}">${esc(this._t("fc_cumul"))}</button></div>`;
+    const dChips = `<div class="seg"><button data-fcday="today" class="${day === "today" ? "on" : ""}">${esc(this._t("fc_today"))}</button><button data-fcday="tomorrow" class="${day === "tomorrow" ? "on" : ""}">${esc(this._t("fc_tomorrow"))}</button></div>`;
+    const dd = cur[day];
+    let body = "";
+    if (!dd) body = `<div class="hint">${esc(this._t("fc_none"))}</div>`;
+    else {
+      body = this._fcChart(d, cur, dd, day);
+      const tiles = [this._tile(this._t("fc_t_raw"), esc(this._fmt(dd.fc_kwh, "kWh")), this._fcColor("raw"))];
+      tiles.push(this._tile(this._t("fc_t_adj"), esc(this._fmt(dd.adj_kwh, "kWh")), this._fcColor("adj")));
+      if (day === "today" && dd.act_kwh !== undefined) tiles.push(this._tile(this._t("fc_t_act"), esc(this._fmt(dd.act_kwh, "kWh")), this._col("solar")));
+      if (day === "today" && dd.remaining_kwh !== undefined) tiles.push(this._tile(this._t("fc_t_rest"), esc(this._fmt(dd.remaining_kwh, "kWh"))));
+      const pk = dd.adj.reduce((m, v, i) => (v > m.v ? { v, i } : m), { v: 0, i: 0 });
+      if (pk.v > 0) tiles.push(this._tile(this._t("fc_t_peak"), `${esc(this._fmt(pk.v * 1000, "W"))} <span class="meta">${esc(this._fcTime(d.slot_lo + pk.i))}</span>`));
+      body += `<div class="tiles">${tiles.join("")}</div>`;
+    }
+    const upd = d.updated ? new Date(d.updated).toLocaleTimeString(this._lang, { hour: "2-digit", minute: "2-digit" }) : "–";
+    const src = `<div class="meta">${esc(this._t("fc_source"))}: ${esc(d.title || "–")} · ${esc(this._t("fc_updated"))}: ${esc(upd)}</div>`;
+    const acc = this._fcAccuracy(cur);
+    return `${head}${this._fcAdvice()}<div class="fcbar">${dChips}${cumChips}</div>${sChips}${body}${src}${acc}`;
+  }
+  _fcColor(k) { return k === "adj" ? this._col("forecast_adj") : this._col("forecast"); }
+  _fcChart(d, ser, dd, day) {
+    const W = Math.max(260, this._cw || Math.round(this.clientWidth) || 360), H = 210;
+    const L = 38, R = 8, T = 10, B = 24;
+    const n = dd.fc.length, lo = d.slot_lo;
+    const cum = !!this._fcCum;
+    const cumf = (a) => { let t = 0; return a.map((v) => (v === null || v === undefined ? null : (t += v * 0.5))); };
+    const dd0 = dd;
+    if (cum) dd = { ...dd, fc: cumf(dd.fc), adj: cumf(dd.adj), p10: dd.p10 ? cumf(dd.p10) : undefined, p90: dd.p90 ? cumf(dd.p90) : undefined, act: dd.act ? cumf(dd.act) : undefined };
+    const arrs = [dd.fc, dd.adj, dd.p90, dd.act].filter(Boolean);
+    const mx = Math.max(0.1, ...arrs.map((a) => Math.max(...a.map((v) => (v === null ? 0 : v)))));
+    const nice = (() => { const e = Math.pow(10, Math.floor(Math.log10(mx))); const f = mx / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; })();
+    const x = (i) => L + (n <= 1 ? 0 : (i / (n - 1)) * (W - L - R));
+    const y = (v) => T + (1 - Math.min(v, nice) / nice) * (H - T - B);
+    const line = (a) => { let p = "", pen = false; a.forEach((v, i) => { if (v === null || v === undefined) { pen = false; return; } p += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; }); return p; };
+    const area = (a) => { const pts = []; a.forEach((v, i) => { if (v !== null && v !== undefined) pts.push([x(i), y(v)]); }); if (pts.length < 2) return ""; return `M${pts[0][0].toFixed(1)},${(H - B)}${pts.map((p) => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("")}L${pts[pts.length - 1][0].toFixed(1)},${H - B}Z`; };
+    const grid = [];
+    for (let k = 0; k <= 4; k++) {
+      const v = (nice / 4) * k, yy = y(v);
+      grid.push(`<line class="gl" x1="${L}" y1="${yy.toFixed(1)}" x2="${W - R}" y2="${yy.toFixed(1)}"/><text class="ax" x="${L - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${esc(this._n(v, nice / 4 < 1 ? (nice / 4 < 0.1 ? 2 : 1) : 0))}</text>`);
+    }
+    for (let i = 0; i < n; i++) {
+      const slot = lo + i;
+      if (slot % 4 === 0) grid.push(`<text class="ax" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${String(slot / 2).padStart(2, "0")}</text>`);
+    }
+    const layers = [];
+    if (dd0.lim && dd0.lim.length) {
+      const sw = (W - L - R) / Math.max(1, n - 1);
+      layers.push(dd0.lim.map((i) => `<rect class="limr" x="${(x(i) - sw / 2).toFixed(1)}" y="${T}" width="${sw.toFixed(1)}" height="${H - T - B}"/>`).join(""));
+    }
+    if (dd.p10 && dd.p90) {
+      const up = dd.p90.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+      const down = dd.p10.map((v, i) => `L${x(n - 1 - i).toFixed(1)},${y(dd.p10[n - 1 - i]).toFixed(1)}`).join("");
+      layers.push(`<path class="band" d="${up}${down}Z"/>`);
+    }
+    if (day === "today" && dd.act) layers.push(`<path class="actarea" d="${area(dd.act)}"/><path class="actline" d="${line(dd.act)}"/>`);
+    layers.push(`<path class="fcline" d="${line(dd.fc)}"/>`);
+    layers.push(`<path class="adjline" d="${line(dd.adj)}"/>`);
+    if (day === "today" && d.now) {
+      const hh = Number(d.now.slice(11, 13)), mm = Number(d.now.slice(14, 16));
+      const sl = hh * 2 + mm / 30 - lo;
+      if (sl >= 0 && sl <= n - 1) layers.push(`<line class="nowl" x1="${x(sl).toFixed(1)}" y1="${T}" x2="${x(sl).toFixed(1)}" y2="${H - B}"/>`);
+    }
+    const hov = `<line class="hovl" data-fchl x1="0" y1="${T}" x2="0" y2="${H - B}" style="display:none"/>`;
+    const legend = `<div class="legend fclegend"><span style="--c:${this._fcColor("raw")}">${esc(this._t("fc_raw"))}</span><span style="--c:${this._fcColor("adj")}">${esc(this._t("fc_adj"))}</span>${day === "today" && dd.act ? `<span style="--c:${this._col("solar")}">${esc(this._t("fc_act"))}</span>` : ""}${dd.p10 ? `<span class="bandkey">${esc(this._t("fc_band"))}</span>` : ""}${dd0.lim && dd0.lim.length ? `<span class="limkey">${esc(this._t("fc_lim"))}</span>` : ""}</div>`;
+    const unit = `<div class="meta fcunit">${cum ? "kWh" : "kW"}</div>`;
+    return `<div class="card2 fcwrap">${unit}<div class="fcbox" data-fcbox data-cum="${cum ? 1 : 0}" data-lo="${lo}" data-n="${n}" data-l="${L}" data-r="${R}" data-w="${W}"><svg class="fcsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(this._t("fc_title"))}">${grid.join("")}${layers.join("")}${hov}</svg><div class="fctip" data-fctip hidden></div></div>${legend}</div>`;
+  }
+  _fcAccuracy(cur) {
+    if (!this._expOn("forecast_learning")) return "";
+    const ln = cur.learn, ac = cur.accuracy;
+    if (!ln) return "";
+    const pct = (v) => (v === null || v === undefined ? "–" : `${this._n(v * 100, 1)} %`);
+    const fac = (v) => (v === null || v === undefined ? "–" : `× ${this._n(v, 2)}`);
+    let inner = "";
+    if (!ln.n_used) inner += `<div class="hint">${esc(this._t("fc_learn_none", { n: ln.ramp_days }))}</div>`;
+    inner += this._line(this._t("fc_factor"), esc(fac(ln.factor))) + this._line(this._t("fc_days"), esc(`${ln.n_used} / ${ln.ramp_days}`));
+    if (ln.sunny !== null || ln.mixed !== null || ln.cloudy !== null) inner += this._line(this._t("fc_sunny"), esc(fac(ln.sunny))) + this._line(this._t("fc_mixed"), esc(fac(ln.mixed))) + this._line(this._t("fc_cloudy"), esc(fac(ln.cloudy)));
+    if (cur.lim) inner += this._line(`${this._t("fc_lim_info")} ${this._mswSlot("forecast_curtailment")}`, esc(cur.lim.days ? this._t("fc_lim_days", { n: cur.lim.days }) : this._t("fc_lim_none")));
+    const sh = ln.shape || {};
+    if (ln.shape_n && Object.keys(sh).length) inner += this._line(this._t("fc_shape"), esc(["morning", "midday", "afternoon"].map((k) => `${this._t("fc_part_" + k)} ${fac(sh[k])}`).join(" · ")));
+    inner += this._line(this._t("fc_wape_raw"), esc(pct(ac.wape_raw))) + this._line(this._t("fc_wape_adj"), esc(pct(ac.wape_adj))) + this._line(this._t("fc_bias"), esc(ac.bias_raw === null || ac.bias_raw === undefined ? "–" : `${ac.bias_raw > 0 ? "+" : ""}${this._n(ac.bias_raw * 100, 1)} %`));
+    const hist = (cur.history || []).slice(-7);
+    if (hist.length) {
+      const mx = Math.max(0.1, ...hist.map((h) => Math.max(h.fc, h.act, h.adj || 0)));
+      let dayFmt; try { dayFmt = new Intl.DateTimeFormat(this._lang && this._lang.startsWith("sr") ? "en" : (this._lang || "en"), { weekday: "short", day: "numeric" }); } catch (e) { dayFmt = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric" }); }
+      inner += `<div class="section-title small">${esc(this._t("fc_hist"))}</div><div class="fchist">${hist.map((h) => {
+        const b = (v, c) => (v === null || v === undefined ? "" : `<i style="height:${Math.max(2, (v / mx) * 100)}%;--c:${c}" title="${esc(this._fmt(v, "kWh"))}"></i>`);
+        return `<div class="fchcol" title="${esc(`${this._t("fc_h_fc")} ${this._fmt(h.fc, "kWh")} · ${this._t("fc_h_adj")} ${h.adj === null ? "–" : this._fmt(h.adj, "kWh")} · ${this._t("fc_h_act")} ${this._fmt(h.act, "kWh")}`)}"><div class="fchbars">${b(h.fc, this._fcColor("raw"))}${b(h.adj, this._fcColor("adj"))}${b(h.act, this._col("solar"))}</div><div class="h7day">${esc(dayFmt.format(new Date(h.d + "T12:00:00")))}</div></div>`;
+      }).join("")}</div>`;
+    }
+    inner += `<div class="hint">${esc(this._t("fc_limit_hint"))}</div>`;
+    if (!this._config.read_only) {
+      const ask = this._confirm === "fc_reset";
+      inner += `<div><button class="btn ${ask ? "danger" : ""}" data-act="reset_forecast">${esc(ask ? this._t("fc_reset_ask") : this._t("fc_reset"))}</button></div>`;
+    }
+    return this._acd("fcacc", "mdi:school-outline", this._t("fc_acc"), pct(ac.wape_adj !== null && ac.wape_adj !== undefined ? ac.wape_adj : ac.wape_raw) === "–" ? "" : esc(pct(ac.wape_adj !== null && ac.wape_adj !== undefined ? ac.wape_adj : ac.wape_raw)), `<div class="fcaccin">${this._mswSlot("forecast_learning")}</div>${inner}`, false);
+  }
+  /* Hover/Tipp im Graphen: ohne Neuzeichnen, der Stand bleibt beim nächsten Zeichnen erhalten */
+  _fcAfterRender() {
+    const box = this.shadowRoot.querySelector("[data-fcbox]");
+    if (!box) return;
+    const set = (clientX) => {
+      const svg = box.querySelector("svg"), r = svg.getBoundingClientRect();
+      const n = Number(box.dataset.n), lo = Number(box.dataset.lo), L = Number(box.dataset.l), R = Number(box.dataset.r), W = Number(box.dataset.w);
+      const px = ((clientX - r.left) / r.width) * W;
+      const i = Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * (n - 1))));
+      this._fcHoverIdx = i;
+      this._fcShow(box, i);
+    };
+    const svg = box.querySelector("svg");
+    svg.addEventListener("pointermove", (e) => set(e.clientX));
+    svg.addEventListener("pointerdown", (e) => set(e.clientX));
+    svg.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { this._fcHoverIdx = null; this._fcShow(box, null); } });
+    if (this._fcHoverIdx !== null && this._fcHoverIdx !== undefined) this._fcShow(box, this._fcHoverIdx);
+  }
+  _fcShow(box, i) {
+    const hl = box.querySelector("[data-fchl]"), tip = box.querySelector("[data-fctip]");
+    if (i === null) { hl.style.display = "none"; tip.hidden = true; return; }
+    const st = this._fc && this._fc.data;
+    if (!st) return;
+    const cur = st.series.find((x) => x.key === this._fcSeries) || st.series[0];
+    const dd = cur && cur[this._fcDay === "tomorrow" ? "tomorrow" : "today"];
+    if (!dd) return;
+    const n = Number(box.dataset.n), lo = Number(box.dataset.lo), L = Number(box.dataset.l), R = Number(box.dataset.r), W = Number(box.dataset.w);
+    const xx = L + (n <= 1 ? 0 : (i / (n - 1)) * (W - L - R));
+    hl.setAttribute("x1", xx); hl.setAttribute("x2", xx); hl.style.display = "";
+    const cum = box.dataset.cum === "1";
+    const cumf = (a) => { let t = 0; return a.map((v) => (v === null || v === undefined ? null : (t += v * 0.5))); };
+    const A = cum ? { fc: cumf(dd.fc), adj: cumf(dd.adj), p10: dd.p10 && cumf(dd.p10), p90: dd.p90 && cumf(dd.p90), act: dd.act && cumf(dd.act) } : dd;
+    const kw = (v) => (v === null || v === undefined ? "–" : cum ? this._fmt(v, "kWh") : this._fmt(v * 1000, "W"));
+    const rows = [`<b>${esc(this._fcTime(lo + i))}</b>`, `${esc(this._t("fc_raw"))}: ${esc(kw(A.fc[i]))}`, `${esc(this._t("fc_adj"))}: ${esc(kw(A.adj[i]))}`];
+    if (A.p10) rows.push(`${esc(this._t("fc_band"))}: ${esc(kw(A.p10[i]))} – ${esc(kw(A.p90[i]))}`);
+    if (A.act && A.act[i] !== null && A.act[i] !== undefined) rows.push(`${esc(this._t("fc_act"))}: ${esc(kw(A.act[i]))}`);
+    if (dd.lim && dd.lim.includes(i)) rows.push(`<i>${esc(this._t("fc_lim"))}</i>`);
+    tip.innerHTML = rows.join("<br>");
+    tip.hidden = false;
+    const pct = (xx / W) * 100;
+    tip.style.left = pct > 60 ? "auto" : `${pct}%`;
+    tip.style.right = pct > 60 ? `${100 - pct}%` : "auto";
+  }
+
+  /* Einstellungen › Prognose */
+  _fcSettings() {
+    const s = this._snap;
+    if (!s.forecast) return `<div class="hint">${esc(this._t("fc_old"))}</div>`;
+    this._fcFetch(false);
+    const f = this._fc;
+    if (!f || !f.data) return `<div class="hint">${esc(f && f.error ? this._t("fc_err") : this._t("fc_loading"))}</div>`;
+    const ch = f.data.choices;
+    if (!this._fcDraft) this._fcDraft = { source: ch.source, undampened: !!ch.undampened, low_ratio: ch.low_ratio, mapping: { ...ch.mapping } };
+    const dr = this._fcDraft;
+    const ro = !!this._config.read_only;
+    const opts = ["auto", "solcast", "forecast_solar", "off"];
+    const label = (o) => this._t("fc_src_" + o) + (o === "solcast" && !ch.available.solcast ? ` (${this._t("fc_not_avail")})` : o === "forecast_solar" && !ch.available.forecast_solar ? ` (${this._t("fc_not_avail")})` : "");
+    let h = `<div class="settings-line"><span class="l">${esc(this._t("fc_source"))}</span><span class="r"><select class="inp wide" data-fk="fc:source" data-fcset="source" ${ro ? "disabled" : ""}>${opts.map((o) => `<option value="${o}" ${dr.source === o ? "selected" : ""}>${esc(label(o))}</option>`).join("")}</select></span></div>`;
+    const kind = dr.source === "auto" ? f.data.kind : dr.source;
+    if (kind === "solcast") h += `<label class="settings-line"><span class="l">${esc(this._t("fc_undamp"))}</span><span class="r"><input type="checkbox" data-fk="fc:undamp" data-fcset="undampened" ${dr.undampened ? "checked" : ""} ${ro ? "disabled" : ""}></span></label><div class="hint">${esc(this._t("fc_undamp_hint"))}</div>`;
+    const sites = kind === "solcast" ? ch.sites.solcast : kind === "forecast_solar" ? ch.sites.forecast_solar : [];
+    if (dr.source !== "off" && ch.strings.length && sites.length) {
+      h += `<div class="section-title small">${esc(this._t("fc_map"))}</div>`;
+      for (const n of ch.strings) {
+        const cur = dr.mapping[String(n)] || "none";
+        h += `<div class="settings-line"><span class="l">${esc(this._t("fc_string", { n }))}</span><span class="r"><select class="inp wide" data-fk="fc:map${n}" data-fcmap="${n}" ${ro ? "disabled" : ""}><option value="none">${esc(this._t("fc_unmapped"))}</option>${sites.map((x) => `<option value="${esc(x.id)}" ${cur === x.id ? "selected" : ""}>${esc(x.name + (x.compass ? ` (${x.compass})` : ""))}</option>`).join("")}</select></span></div>`;
+      }
+      h += `<div class="hint">${esc(this._t("fc_map_hint"))}</div>`;
+    }
+    h += `<div class="settings-line"><span class="l">${esc(this._t("fc_lowratio"))}</span><span class="r"><input class="inp" type="number" min="10" max="100" step="5" data-fk="fc:low" data-fcset="low_ratio" value="${esc(dr.low_ratio ?? 50)}" ${ro ? "disabled" : ""}></span></div><div class="hint">${esc(this._t("fc_lowratio_hint"))}</div>`;
+    if (!ro) h += `<div><button class="btn primary" data-fcsave="1">${esc(this._t("fc_save"))}</button><button class="btn" data-act="refresh_forecast">${esc(this._t("fc_refresh_now"))}</button></div>`;
+    return h;
   }
 
   /* ---------- KSEM (experimentell) ---------- */
@@ -1088,6 +1727,8 @@ class PlenticoreManagerCard extends HTMLElement {
       }
     }
     out.push(this._acd("plant", "mdi:tune", this._t("plant_settings"), keys.length ? String(keys.length) : "", ps, false));
+    // Prognose (experimentell)
+    out.push(this._acd("fcset", "mdi:chart-areaspline", this._t("fc_settings"), this._mswSlot("forecast"), this._fcSettings(), false));
     // Ereignisse
     out.push(this._acd("events", "mdi:history", this._t("events"), String(this._events.length), this._events.length ? this._events.map((e) => this._line(e.t, esc(e.text))).join("") : `<div class="hint">${esc(this._t("events_none"))}</div>`, false));
     // Darstellung: Kategorien ein/aus und Anzeige (Regelwerk 0.7); geändert wird im Karteneditor
@@ -1140,6 +1781,37 @@ class PlenticoreManagerCard extends HTMLElement {
         window.addEventListener("keydown", this._escBound);
       }
     }
+    root.querySelectorAll("[data-fccum]").forEach((el) => el.addEventListener("click", () => { this._fcCum = el.dataset.fccum === "1"; this._fcHoverIdx = null; this._render(); }));
+    root.querySelectorAll("[data-gotoplant]").forEach((el) => el.addEventListener("click", () => { this._tab = "settings"; this._acc.plant = true; this._render(); }));
+    root.querySelectorAll("[data-chnav]").forEach((el) => el.addEventListener("click", () => {
+      const v = Number(el.dataset.chnav);
+      this._chDay = v === 0 ? 0 : Math.max(-13, Math.min(0, this._chDay + v));
+      this._chHoverIdx = {};
+      this._render();
+    }));
+    root.querySelectorAll("[data-chk]").forEach((el) => el.addEventListener("click", () => {
+      const k = el.dataset.chk;
+      if (this._chHide.has(k)) this._chHide.delete(k); else this._chHide.add(k);
+      this._render();
+    }));
+    root.querySelectorAll("[data-fcday]").forEach((el) => el.addEventListener("click", () => { this._fcDay = el.dataset.fcday; this._fcHoverIdx = null; this._render(); }));
+    root.querySelectorAll("[data-fcseries]").forEach((el) => el.addEventListener("click", () => { this._fcSeries = el.dataset.fcseries; this._fcHoverIdx = null; this._render(); }));
+    root.querySelectorAll("[data-fcset]").forEach((el) => el.addEventListener("change", () => {
+      const k = el.dataset.fcset;
+      this._fcDraft = { ...this._fcDraft, [k]: k === "undampened" ? el.checked : k === "low_ratio" ? Math.max(10, Math.min(100, Number(el.value) || 50)) : el.value };
+      this._render();
+    }));
+    root.querySelectorAll("[data-fcmap]").forEach((el) => el.addEventListener("change", () => {
+      this._fcDraft = { ...this._fcDraft, mapping: { ...this._fcDraft.mapping, [el.dataset.fcmap]: el.value } };
+      this._render();
+    }));
+    root.querySelectorAll("[data-fcsave]").forEach((el) => el.addEventListener("click", async () => {
+      const d = this._fcDraft;
+      if (!d) return;
+      await this._call("set_forecast", { source: d.source, undampened: !!d.undampened, low_ratio: Number(d.low_ratio) || 50, mapping: d.mapping });
+      this._fcDraft = null;
+      this._fcFetch(true);
+    }));
     root.querySelectorAll("[data-act]").forEach((el) => el.addEventListener("click", () => this._act(el.dataset.act)));
     root.querySelectorAll("[data-save]").forEach((el) => el.addEventListener("click", () => {
       const key = el.dataset.save, inp = root.querySelector(`[data-num="${key}"]`);
@@ -1156,6 +1828,13 @@ class PlenticoreManagerCard extends HTMLElement {
       if (this._confirm !== "enable") { this._confirm = "enable"; this._render(); return; }
       this._confirm = null;
     }
+    if (name === "reset_forecast") {
+      if (this._confirm !== "fc_reset") { this._confirm = "fc_reset"; this._render(); return; }
+      this._confirm = null;
+      this._call(name, {}).then(() => this._fcFetch(true));
+      return;
+    }
+    if (name === "refresh_forecast") { this._call(name, {}).then(() => setTimeout(() => this._fcFetch(true), 1500)); return; }
     this._call(name, {});
   }
 
@@ -1265,7 +1944,7 @@ class PlenticoreManagerCardEditor extends HTMLElement {
   }
   _renderColors() {
     const host = this.shadowRoot.getElementById("colors");
-    const names = { tab_active: "Aktiver Tab", success: "Erfolg", warning: "Warnung", error: "Fehler", info: "Info", row_icon: "Zeilensymbole", live_banner: "Banner", solar: "Solar", battery: "Batterie", grid: "Netz", home: "Haus" };
+    const names = { tab_active: "Aktiver Tab", success: "Erfolg", warning: "Warnung", error: "Fehler", info: "Info", row_icon: "Zeilensymbole", live_banner: "Banner", solar: "Solar", battery: "Batterie", grid: "Netz", home: "Haus", forecast: "Prognose (roh)", forecast_adj: "Prognose (angepasst)" };
     const open = host.querySelector("details") ? host.querySelector("details").open : false;
     const rows = Object.entries(names).map(([k, label]) => `<div class="crow"><span>${label}</span><input type="color" data-ck="color_${k}" value="${/^#[0-9a-f]{6}$/i.test(this._config[`color_${k}`] || "") ? this._config[`color_${k}`] : "#808080"}"><input type="text" data-ck="color_${k}" data-fk="c_${k}" value="${(this._config[`color_${k}`] || "").replace(/"/g, "")}" placeholder="Theme"></div>`).join("");
     host.innerHTML = `<details class="colors" ${open ? "open" : ""}><summary>Farben</summary>${rows}<button data-reset="1">Alle Farben zurücksetzen</button></details>`;

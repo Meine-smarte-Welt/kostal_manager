@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): d3d37529643ec39e696d243ad9947ad253cd4c09f9dd08db3b3267522a042c09
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 24cf3b4c0d981486ed4586235ba12a0b5f350ca106bcae88397a4a9fec693e3b
 """Anonymisierter Diagnose-Download (keine Adressen, keine Entity-IDs)."""
 from __future__ import annotations
 
@@ -23,5 +23,6 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         "ksem": None
         if snap["ksem"] is None
         else {"configured": snap["ksem"]["configured"], "available": snap["ksem"]["available"], "error": snap["ksem"]["error"]},
+        "forecast": snap["forecast"],
         "update": {k: snap["app"].get(k) for k in ("latest", "update_available", "check_failed")},
     }

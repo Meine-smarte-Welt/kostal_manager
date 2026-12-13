@@ -34,6 +34,34 @@ This English README is a full translation of the German one (not checked by nati
 - **Feedback and "Meine smarte Welt":** the *Settings* tab contains "Give feedback", "Request a feature", the list of all experimental features and the links to YouTube, Facebook, Instagram, TikTok, GitHub, blog, ticket system and "Support".
 - Multilingual (German, English, Dutch) in setup, entities and card.
 
+## New in 1.2.0
+
+- **Solar forecast (experimental):** new *Forecast* tab. If **Solcast** ([ha-solcast-solar](https://github.com/BJReplay/ha-solcast-solar)) or **Forecast.Solar** ([Home Assistant](https://www.home-assistant.io/integrations/forecast_solar)) is set up, the card graphs the forecast for today and tomorrow in half-hour steps, with a 10–90 % range (Solcast only), the adjusted forecast, power generated so far and a "now" line. Hover or tap for the values per half hour.
+- **Strings individually and in total:** for plants facing two directions you assign each PV string to its roof (Settings › Forecast or the options). The tab then shows "Total" and every string on its own.
+- **Daily comparison and learning (experimental):** at the end of the day the manager compares the morning forecast with the actual generation (per string and in total). It learns a correction factor for your location and applies it to the next day's forecast, plus separate factors for clear, changeable and overcast days and for morning, midday and afternoon. Accuracy (raw vs adjusted deviation, back-tested over the last 14 days) is in "Accuracy and learning". The manager changes **nothing** in Solcast or Forecast.Solar.
+- **Selectable source:** Settings › Forecast: Automatic (Solcast first), Solcast, Forecast.Solar or Off.
+- **New sensors** (only with a forecast): forecast today/tomorrow (raw and adjusted), correction factor and accuracy, per string the adjusted forecast and factor.
+- **Forecast tile (experimental):** in the overview at a glance: daily forecast, generated so far and rest of the day, plus the adjusted value for tomorrow.
+- **Battery hint (experimental):** if the adjusted yield for tomorrow falls below a threshold (default 50 % of the average of the last up to 7 days, adjustable in Settings › Forecast), the card suggests a higher minimum charge. **Nothing is changed automatically.** For your own automations there are the sensors "Forecast tomorrow (rating)" (low/normal/high), "Forecast tomorrow (ratio)" in % and "Forecast rest of today".
+- **Curtailment detection (experimental):** time slots where generation sticks to an upper limit while the forecast keeps rising (export limit, full battery) are not used for learning and are shaded in the graph. This is an approximation (see "Forecast in detail").
+- **Weather classes:** instead of "sunny/cloudy" there are now clear, changeable and overcast days, each with its own factor.
+- **"Total (kWh)" toggle** in the forecast graph: power or cumulative energy.
+- **Statistics tab (experimental):** forecast vs generation as a weekly view (7 days), "Electricity" chart (energy per hour like the Energy dashboard, with daily consumption) and "Power profile" (solar, home, grid, battery over the day, 5-minute means). Days can be paged back, legend chips hide series. Both charts read Home Assistant's long-term statistics via the enabled Kostal sensors.
+- **Fixed:** the page jumped to the top when the card refreshed. The *Settings* tab could be missing on narrow cards after opening *Statistics*.
+- **Improved:** open cards reconnect by themselves when the integration reloads.
+
+## Forecast in detail
+
+- **No requests of its own.** The manager reads what Solcast or Forecast.Solar have already loaded (Solcast: action `solcast_solar.query_forecast_data`; Forecast.Solar: the energy interface). Your API quota is untouched.
+- **Grid:** 48 half hours per day in local time. Forecast.Solar without an API key only delivers hourly values; they are spread over half hours.
+- **Morning forecast:** it is refreshed until the first productive half hour, then frozen. Only that state is later compared with generation. A day first seen after sunrise (e.g. after a restart) does not count for learning.
+- **Generation:** from the per-string daily counter (`energy_pv<n>_day`), otherwise integrated DC power. Nothing is recorded before 03:00; days with a clock change do not count.
+- **Learning:** energy-weighted, older days count less (0.94 per day). The factor is limited to 0.4–1.6 and ramps to full effect over 10 valid days. Outliers are only dropped from 7 days on and for very large deviations. First learned values appear after two days at the earliest.
+- **Total:** if all selected PV strings are assigned to a roof, the total is the sum of the strings; otherwise it is the source's total. With Forecast.Solar, strings can only be shown separately if each roof is its own Forecast.Solar entry (the integration merges several planes into one entry and only delivers the total).
+- **Solcast dampening:** Solcast can dampen itself (manual or automatic). The manager then learns on the dampened values. "Use undampened Solcast values" reads the raw values.
+- **Curtailment:** a slot is detected when generation sticks to its daily maximum (±5 %) for at least 3 slots, the forecast is more than 12 % above it and the gap keeps growing ("battery full" helps). This is an approximation, tested only on simulated curves. A uniformly too-high forecast (clouds) is deliberately not treated as curtailment. Detected slots are marked in the graph and not used for learning.
+- **Weather classes:** without a cloud-cover sensor, days are classified by the ratio of the forecast to the clearest recent days (clear ≥ 70 %, overcast < 35 %, otherwise changeable).
+
 ## New in 1.1.0
 
 - Experimental features are now **always active** and only marked. The master switch "Show experimental features", the individual switches in the options and the card key `show_experimental` are gone. Values you saved before do no harm; they are ignored.
@@ -61,6 +89,7 @@ The images show **test data**, not a real plant. Version shown: 1.0.0b2 (without
 - Home Assistant 2025.6 or newer (tested only with 2026.2.3).
 - The official **Kostal Plenticore Solar Inverter** integration is set up.
 - The sensors you want to see are enabled. The official integration leaves most sensors disabled. The manager can enable them with one button (Settings tab, administrators only).
+- Optional for the forecast: **Solcast** (ha-solcast-solar, checked against the source code of version 4.7.0) or the Home Assistant **Forecast.Solar** integration. If it is installed after the manager, reload the integration once so the forecast sensors are created.
 - Optional for KSEM: Modbus TCP enabled on the KSEM (port 502, unencrypted). The KSEM has its own IP address.
 
 ## Installation
@@ -117,7 +146,8 @@ All colors can be set per card (editor section "Colors" or YAML). Allowed: hex, 
 | `color_success`, `color_warning`, `color_error`, `color_info` | Status colors |
 | `color_row_icon`, `color_live_banner` | Icons, banner |
 | `color_solar`, `color_battery`, `color_grid`, `color_home` | Energy flow and statistics |
-| `color_icon_<category>` | Icon color per tab (`overview`, `strings`, `battery`, `stats`, `ksem`, `settings`) |
+| `color_forecast`, `color_forecast_adj` | Raw forecast, adjusted forecast |
+| `color_icon_<category>` | Icon color per tab (`overview`, `strings`, `battery`, `stats`, `forecast`, `ksem`, `settings`) |
 
 ## Services
 
@@ -136,6 +166,7 @@ No Home Assistant events are fired. The Settings tab keeps a log of actions sinc
 | PV share of home consumption today / total | % | Consumption from solar divided by home consumption |
 | Grid balance today (feed-in minus import) | kWh | |
 | Battery efficiency (estimated) | % | experimental |
+| Solar forecast today / tomorrow, raw and adjusted; correction factor; accuracy (14 days), raw and adjusted | kWh, %, – | experimental, only with a forecast source; per selected string also adjusted forecast and factor |
 | `ksem_*`: grid power, frequency, per phase voltage, current, power, import and export counter (only with a KSEM address) | W, Hz, V, A, kWh | unverified |
 
 If an input value is missing, the sensor is "unavailable" instead of 0. The value called "Energy Yield" in the official integration is **not** solar production; the manager therefore calculates it from the strings.
@@ -190,6 +221,7 @@ The *Settings* tab (gear) contains: app version, connection (found and disabled 
 
 | Version | Change |
 |---|---|
+| **1.2.0** | New (experimental): *Forecast* tab with Solcast and Forecast.Solar as a graph, per string and in total; daily comparison and learned adjustment for the next day; accuracy; source selectable in Settings; forecast sensors. Fixed: page jumped to the top; *Settings* tab could be missing. Improved: cards reconnect after the integration reloads. |
 | **1.1.0** | Experimental features always active and marked (switches `experimental_enabled`, `exp_*`, `show_experimental` removed); badge with green check mark and red cross at every place of use and in the header bar of the sidebar page, hidden after feedback; *Settings* tab with "Display" and "Feedback and requests" (list of all experimental features, "Meine smarte Welt"); subscribe and support note in setup, options and README. |
 | **1.0.0b2** | New icon for integration (`brand/`), card and sidebar page. No functional change. |
 | **1.0.0b1** | First release (pre-release): assignment of Kostal entities, string selection, card with overview, strings, battery, statistics, settings; KSEM via Modbus (not experimental, unverified), tab bar without scrollbar; experimental: 7-day bar chart, sidebar page, estimated battery efficiency. |
@@ -201,12 +233,12 @@ The `.py`, `.js` and `.yaml` files carry their SHA-256 checksum in line 1 (conte
 | Datei | SHA-256 |
 |---|---|
 | `hacs.json` | `d448c6dd7a98d8741a9fdcf500def761d4824c3b18c4a269246616f0c4f27a79` |
-| `custom_components/kostal_manager/manifest.json` | `702535dc1bb4891ac6c1bd571b9476c73c778a0aeccaa9d492d513a72b8af451` |
-| `custom_components/kostal_manager/strings.json` | `813e68edb65fb1121baded32f049f046aba87f9dbf494ec414694a2f3d78a312` |
+| `custom_components/kostal_manager/manifest.json` | `db2b605adfb2fb0b56c9a621dcc391c4748a74d6f67c33b42d800bc1d02c4f62` |
+| `custom_components/kostal_manager/strings.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
 | `custom_components/kostal_manager/icons.json` | `ec9720e4d2be322a2f1a8cd5485d2360bc97dce15ef0f896686b679507b9427e` |
-| `custom_components/kostal_manager/translations/de.json` | `813e68edb65fb1121baded32f049f046aba87f9dbf494ec414694a2f3d78a312` |
-| `custom_components/kostal_manager/translations/en.json` | `3e49e136e57208c64695033a78c59306c7346181a0bca4092f600e069ef1cfca` |
-| `custom_components/kostal_manager/translations/nl.json` | `3e0a05507a9505bce7ddd7454edc1d80ffc2568fc89a838acf955471b04f5a55` |
+| `custom_components/kostal_manager/translations/de.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
+| `custom_components/kostal_manager/translations/en.json` | `bac63b7c0fa435fd55c143dce5c204b61eefbf1aac7cdf276ca8cd83fef01453` |
+| `custom_components/kostal_manager/translations/nl.json` | `574135413f50638ec8a14e553fc60093cfc016babdb4b0db2286867a6b007022` |
 
 ## License
 

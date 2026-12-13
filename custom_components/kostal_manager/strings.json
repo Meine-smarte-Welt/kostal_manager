@@ -51,6 +51,23 @@
           "ksem_unit": "KSEM Modbus-Unit-ID",
           "ksem_interval": "KSEM Abfrageintervall"
         }
+      },
+      "forecast": {
+        "title": "Prognose (experimentell)",
+        "description": "Der Kostal Manager liest die Prognose von Solcast oder Forecast.Solar. Er ruft selbst nichts im Netz ab und verbraucht kein Abfragekontingent. Bei „Automatisch“ hat Solcast Vorrang. Ist Solcast schon gedämpft (eigene Dämpfung oder automatische Dämpfung), lernt der Kostal Manager auf dieser Grundlage weiter; mit „Ungedämpfte Prognose“ liest er stattdessen die Rohwerte von Solcast.",
+        "data": {
+          "forecast_source": "Quelle der Prognose",
+          "forecast_undampened": "Ungedämpfte Prognose von Solcast verwenden"
+        }
+      },
+      "forecast_sites": {
+        "title": "Strings den Dächern zuordnen",
+        "description": "Ordne jeden PV-String dem Dach (Solcast) bzw. dem Eintrag (Forecast.Solar) mit derselben Ausrichtung zu. Dann werden die Strings einzeln und in Summe verglichen. Ohne Zuordnung wird nur die Summe verglichen.",
+        "data": {
+          "forecast_site_1": "Dach für String 1",
+          "forecast_site_2": "Dach für String 2",
+          "forecast_site_3": "Dach für String 3"
+        }
       }
     }
   },
@@ -68,6 +85,14 @@
         "1": "Eingang 1",
         "2": "Eingang 2",
         "3": "Eingang 3"
+      }
+    },
+    "forecast_source_select": {
+      "options": {
+        "auto": "Automatisch (Solcast, sonst Forecast.Solar)",
+        "solcast": "Solcast",
+        "forecast_solar": "Forecast.Solar",
+        "off": "Aus"
       }
     }
   },
@@ -138,6 +163,68 @@
       },
       "ksem_energy_export": {
         "name": "KSEM Zähler Einspeisung"
+      },
+      "forecast_sum_today": {
+        "name": "Solarprognose heute"
+      },
+      "forecast_sum_tomorrow": {
+        "name": "Solarprognose morgen"
+      },
+      "forecast_sum_adj_today": {
+        "name": "Solarprognose heute (angepasst)"
+      },
+      "forecast_sum_adj_tomorrow": {
+        "name": "Solarprognose morgen (angepasst)"
+      },
+      "forecast_sum_accuracy": {
+        "name": "Genauigkeit der Prognose (14 Tage)"
+      },
+      "forecast_sum_accuracy_adj": {
+        "name": "Genauigkeit der angepassten Prognose (14 Tage)"
+      },
+      "forecast_sum_factor": {
+        "name": "Korrekturfaktor der Prognose"
+      },
+      "forecast_1_adj_today": {
+        "name": "String 1 Prognose heute (angepasst)"
+      },
+      "forecast_1_adj_tomorrow": {
+        "name": "String 1 Prognose morgen (angepasst)"
+      },
+      "forecast_1_factor": {
+        "name": "String 1 Korrekturfaktor"
+      },
+      "forecast_2_adj_today": {
+        "name": "String 2 Prognose heute (angepasst)"
+      },
+      "forecast_2_adj_tomorrow": {
+        "name": "String 2 Prognose morgen (angepasst)"
+      },
+      "forecast_2_factor": {
+        "name": "String 2 Korrekturfaktor"
+      },
+      "forecast_3_adj_today": {
+        "name": "String 3 Prognose heute (angepasst)"
+      },
+      "forecast_3_adj_tomorrow": {
+        "name": "String 3 Prognose morgen (angepasst)"
+      },
+      "forecast_3_factor": {
+        "name": "String 3 Korrekturfaktor"
+      },
+      "forecast_sum_rest_today": {
+        "name": "Solarprognose Rest des Tages"
+      },
+      "forecast_sum_rating_ratio": {
+        "name": "Prognose morgen im Vergleich zu den letzten Tagen"
+      },
+      "forecast_sum_rating": {
+        "name": "Prognose morgen (Bewertung)",
+        "state": {
+          "low": "wenig",
+          "normal": "normal",
+          "high": "viel"
+        }
       }
     }
   }

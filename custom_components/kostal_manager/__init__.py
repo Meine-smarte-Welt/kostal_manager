@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 221fb136eab414404f73d164b92028e0a982a014f92f8bdcfb4d4895095cc0cb
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0a2fd2440664936c69cf2d39b68c844f21307076bfa09286aed0f60aaa8d734f
 """Kostal Manager: Karte und abgeleitete Sensoren auf Basis der offiziellen Kostal-Integration."""
 from __future__ import annotations
 
@@ -107,6 +107,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlentiConfigEntry) -> bo
 
 
 async def _options_updated(hass: HomeAssistant, entry: PlentiConfigEntry) -> None:
+    manager = getattr(entry, "runtime_data", None)
+    if manager is not None and manager.core_options() == manager.applied_core:
+        # Nur die Prognose wurde geändert: ohne Neuladen übernehmen, offene Karten bleiben verbunden.
+        await manager.forecast.async_reconfigure()
+        return
     await hass.config_entries.async_reload(entry.entry_id)
 
 

@@ -34,6 +34,34 @@ Deze Nederlandse README is een volledige vertaling van de Duitse (niet gecontrol
 - **Feedback en "Meine smarte Welt":** de tab *Instellingen* bevat "Feedback geven", "Wens voorstellen", de lijst van alle experimentele functies en de links naar YouTube, Facebook, Instagram, TikTok, GitHub, blog, ticketsysteem en "Steunen".
 - Meertalig (Duits, Engels, Nederlands) in installatie, entiteiten en kaart.
 
+## Nieuw in 1.2.0
+
+- **Zonnevoorspelling (experimenteel):** nieuwe tab *Voorspelling*. Is **Solcast** ([ha-solcast-solar](https://github.com/BJReplay/ha-solcast-solar)) of **Forecast.Solar** ([Home Assistant](https://www.home-assistant.io/integrations/forecast_solar)) ingesteld, dan toont de kaart de voorspelling voor vandaag en morgen als grafiek in halfuurstappen, met bereik 10–90 % (alleen Solcast), aangepaste voorspelling, tot nu toe opgewekt vermogen en een lijn voor "nu". Aanwijzen of aantikken toont de waarden per half uur.
+- **Strings apart en samen:** bij installaties met twee windrichtingen wijs je elke PV-string aan zijn dak toe (Instellingen › Voorspelling of de opties). De tab toont dan "Totaal" en elke string apart.
+- **Dagvergelijking en leren (experimenteel):** aan het eind van de dag vergelijkt de manager de ochtendvoorspelling met de werkelijke opbrengst (per string en totaal). Daaruit leert hij een correctiefactor voor jouw locatie en past die toe op de voorspelling voor de volgende dag, plus aparte factoren voor heldere, wisselvallige en bedekte dagen en voor ochtend, middag en namiddag. De nauwkeurigheid (afwijking ruw tegenover aangepast, teruggerekend over de laatste 14 dagen) staat onder "Nauwkeurigheid en leren". De manager wijzigt **niets** in Solcast of Forecast.Solar.
+- **Bron te kiezen:** Instellingen › Voorspelling: Automatisch (Solcast voorrang), Solcast, Forecast.Solar of Uit.
+- **Nieuwe sensoren** (alleen met voorspelling): voorspelling vandaag/morgen (ruw en aangepast), correctiefactor en nauwkeurigheid, per string aangepaste voorspelling en factor.
+- **Voorspellingstegel (experimenteel):** in het overzicht in één oogopslag: dagvoorspelling, tot nu toe opgewekt en rest van de dag, plus de aangepaste waarde voor morgen.
+- **Batterijtip (experimenteel):** valt de aangepaste opbrengst voor morgen onder een drempel (standaard 50 % van het gemiddelde van de laatste maximaal 7 dagen, instelbaar bij Instellingen › Voorspelling), dan toont de kaart een tip voor een hoger minimaal laadniveau. **Er wordt niets automatisch aangepast.** Voor eigen automatiseringen zijn er de sensoren "Voorspelling morgen (beoordeling)" (low/normal/high), "Voorspelling morgen (verhouding)" in % en "Voorspelling rest vandaag".
+- **Herkenning van afregeling (experimenteel):** tijdvakken waarin de opbrengst tegen een bovengrens aan zit terwijl de voorspelling blijft stijgen (terugleverlimiet, volle batterij) tellen niet mee bij het leren en worden in de grafiek gearceerd. Dit is een benadering (zie "Voorspelling in detail").
+- **Weerklassen:** in plaats van "zonnig/bewolkt" nu heldere, wisselvallige en bedekte dagen, elk met een eigen factor.
+- **Schakelaar "Totaal (kWh)"** in de voorspellingsgrafiek: vermogen of cumulatieve energie.
+- **Statistiektab (experimenteel):** voorspelling tegenover opbrengst als weekoverzicht (7 dagen), diagram "Stroom" (energie per uur zoals in het Energie-dashboard, met dagverbruik) en "Vermogensprofiel" (zon, huis, net, batterij over de dag, gemiddelden per 5 minuten). Dagen kunnen terugbladerd worden, legenda-chips verbergen reeksen. Beide diagrammen lezen de langetermijnstatistieken van Home Assistant via de ingeschakelde Kostal-sensoren.
+- **Opgelost:** de pagina sprong omhoog bij het verversen van de kaart. De tab *Instellingen* kon ontbreken bij weinig ruimte na het openen van *Statistiek*.
+- **Verbeterd:** open kaarten verbinden zich vanzelf opnieuw als de integratie herlaadt.
+
+## Voorspelling in detail
+
+- **Geen eigen aanvragen.** De manager leest wat Solcast of Forecast.Solar al hebben geladen (Solcast: actie `solcast_solar.query_forecast_data`; Forecast.Solar: de energie-interface). Je API-quotum blijft onaangeroerd.
+- **Raster:** 48 halve uren per dag in lokale tijd. Forecast.Solar zonder API-sleutel levert alleen uurwaarden; die worden over halve uren verdeeld.
+- **Ochtendvoorspelling:** wordt bijgewerkt tot het eerste productieve half uur en daarna bevroren. Alleen die stand wordt later met de opbrengst vergeleken. Een dag die pas na zonsopgang wordt vastgelegd (bijv. na een herstart) telt niet mee voor het leren.
+- **Opbrengst:** uit de daagteller per string (`energy_pv<n>_day`), anders uit het opgetelde DC-vermogen. Vóór 03:00 wordt niets vastgelegd; dagen met tijdomschakeling tellen niet.
+- **Leren:** gewogen naar energie, oudere dagen tellen minder (0,94 per dag). De factor ligt tussen 0,4 en 1,6 en werkt over 10 geldige dagen geleidelijk volledig. Uitschieters worden pas vanaf 7 dagen en bij zeer grote afwijking weggelaten. De eerste leerwaarden komen op zijn vroegst na twee dagen.
+- **Totaal:** zijn alle gekozen PV-strings aan een dak toegewezen, dan is het totaal de som van de strings; anders de totaalwaarde van de bron. Bij Forecast.Solar zijn strings alleen apart te tonen als elk dak een eigen Forecast.Solar-item is (de integratie voegt meerdere vlakken samen in één item en levert alleen het totaal).
+- **Solcast-demping:** Solcast kan zelf dempen (handmatig of automatisch). De manager leert dan op de gedempte waarden. "Ongedempte Solcast-waarden gebruiken" leest de ruwe waarden.
+- **Afregeling:** een tijdvak wordt herkend als de opbrengst minstens 3 tijdvakken tegen het dagmaximum (±5 %) aan zit, de voorspelling meer dan 12 % hoger ligt en het verschil blijft groeien ("batterij vol" helpt). Dit is een benadering, alleen getest op gesimuleerde verlopen. Een overal te hoge voorspelling (bewolking) geldt bewust niet als afregeling. Herkende tijdvakken zijn in de grafiek gemarkeerd en tellen niet mee bij het leren.
+- **Weerklassen:** zonder bewolkingssensor worden dagen ingedeeld naar de verhouding van de voorspelling tot de helderste recente dagen (helder ≥ 70 %, bedekt < 35 %, anders wisselvallig).
+
 ## Nieuw in 1.1.0
 
 - Experimentele functies staan nu **altijd aan** en worden alleen gemarkeerd. De hoofdschakelaar "Experimentele functies tonen", de afzonderlijke schakelaars in de opties en de kaartsleutel `show_experimental` vervallen. Eerder opgeslagen waarden storen niet; ze worden genegeerd.
@@ -61,6 +89,7 @@ De afbeeldingen tonen **testgegevens**, geen echte installatie. Getoonde versie:
 - Home Assistant 2025.6 of nieuwer (alleen getest met 2026.2.3).
 - De officiële integratie **Kostal Plenticore Solar Inverter** is ingesteld.
 - De sensoren die je wilt zien zijn ingeschakeld. De officiële integratie laat de meeste sensoren uitgeschakeld. De manager kan ze met één knop inschakelen (tab Instellingen, alleen beheerders).
+- Optioneel voor de voorspelling: **Solcast** (ha-solcast-solar, gecontroleerd tegen de broncode van versie 4.7.0) of de Home Assistant-integratie **Forecast.Solar**. Wordt die na de manager geïnstalleerd, herlaad de integratie dan één keer zodat de voorspellingssensoren worden aangemaakt.
 - Optioneel voor KSEM: Modbus TCP ingeschakeld op de KSEM (poort 502, onversleuteld). De KSEM heeft een eigen IP-adres.
 
 ## Installatie
@@ -117,7 +146,8 @@ Alle kleuren zijn per kaart in te stellen (editorgedeelte "Kleuren" of YAML). To
 | `color_success`, `color_warning`, `color_error`, `color_info` | Statuskleuren |
 | `color_row_icon`, `color_live_banner` | Pictogrammen, banner |
 | `color_solar`, `color_battery`, `color_grid`, `color_home` | Energiestroom en statistiek |
-| `color_icon_<categorie>` | Pictogramkleur per tab (`overview`, `strings`, `battery`, `stats`, `ksem`, `settings`) |
+| `color_forecast`, `color_forecast_adj` | Voorspelling ruw, voorspelling aangepast |
+| `color_icon_<categorie>` | Pictogramkleur per tab (`overview`, `strings`, `battery`, `stats`, `forecast`, `ksem`, `settings`) |
 
 ## Services
 
@@ -136,6 +166,7 @@ Er worden geen Home Assistant-gebeurtenissen afgevuurd. De tab Instellingen houd
 | PV-aandeel in huisverbruik vandaag / totaal | % | Verbruik uit zon gedeeld door huisverbruik |
 | Netsaldo vandaag (teruglevering min afname) | kWh | |
 | Batterijrendement (geschat) | % | experimenteel |
+| Zonnevoorspelling vandaag / morgen, ruw en aangepast; correctiefactor; nauwkeurigheid (14 dagen), ruw en aangepast | kWh, %, – | experimenteel, alleen met voorspellingsbron; per gekozen string ook aangepaste voorspelling en factor |
 | `ksem_*`: netvermogen, frequentie, per fase spanning, stroom, vermogen, teller afname en teruglevering (alleen met KSEM-adres) | W, Hz, V, A, kWh | niet gecontroleerd |
 
 Ontbreekt een invoerwaarde, dan is de sensor "niet beschikbaar" in plaats van 0. De waarde "Energy Yield" in de officiële integratie is **niet** de zonneproductie; de manager berekent die daarom uit de strings.
@@ -190,6 +221,7 @@ De tab *Instellingen* (tandwiel) bevat: app-versie, verbinding (gevonden en uitg
 
 | Versie | Wijziging |
 |---|---|
+| **1.2.0** | Nieuw (experimenteel): tab *Voorspelling* met Solcast en Forecast.Solar als grafiek, per string en totaal; dagvergelijking en geleerde aanpassing voor de volgende dag; nauwkeurigheid; bron te kiezen in Instellingen; voorspellingssensoren. Opgelost: pagina sprong omhoog; tab *Instellingen* kon ontbreken. Verbeterd: kaarten verbinden zich opnieuw na herladen van de integratie. |
 | **1.1.0** | Experimentele functies altijd aan en gemarkeerd (schakelaars `experimental_enabled`, `exp_*`, `show_experimental` vervallen); badge met groen vinkje en rood kruis op elke plek en in de kopbalk van de zijbalkpagina, verborgen na feedback; tab *Instellingen* met "Weergave" en "Feedback en wensen" (lijst van alle experimentele functies, "Meine smarte Welt"); abonneer- en steuntip in installatie, opties en README. |
 | **1.0.0b2** | Nieuw pictogram voor integratie (`brand/`), kaart en zijbalkpagina. Geen functiewijziging. |
 | **1.0.0b1** | Eerste uitgave (voorversie): koppeling van Kostal-entiteiten, stringkeuze, kaart met overzicht, strings, batterij, statistiek, instellingen; KSEM via Modbus (niet experimenteel, niet gecontroleerd), tabbalk zonder schuifbalk; experimenteel: diagram van 7 dagen, zijbalkpagina, geschat batterijrendement. |
@@ -201,12 +233,12 @@ De `.py`-, `.js`- en `.yaml`-bestanden dragen in regel 1 hun SHA-256-controlesom
 | Datei | SHA-256 |
 |---|---|
 | `hacs.json` | `d448c6dd7a98d8741a9fdcf500def761d4824c3b18c4a269246616f0c4f27a79` |
-| `custom_components/kostal_manager/manifest.json` | `702535dc1bb4891ac6c1bd571b9476c73c778a0aeccaa9d492d513a72b8af451` |
-| `custom_components/kostal_manager/strings.json` | `813e68edb65fb1121baded32f049f046aba87f9dbf494ec414694a2f3d78a312` |
+| `custom_components/kostal_manager/manifest.json` | `db2b605adfb2fb0b56c9a621dcc391c4748a74d6f67c33b42d800bc1d02c4f62` |
+| `custom_components/kostal_manager/strings.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
 | `custom_components/kostal_manager/icons.json` | `ec9720e4d2be322a2f1a8cd5485d2360bc97dce15ef0f896686b679507b9427e` |
-| `custom_components/kostal_manager/translations/de.json` | `813e68edb65fb1121baded32f049f046aba87f9dbf494ec414694a2f3d78a312` |
-| `custom_components/kostal_manager/translations/en.json` | `3e49e136e57208c64695033a78c59306c7346181a0bca4092f600e069ef1cfca` |
-| `custom_components/kostal_manager/translations/nl.json` | `3e0a05507a9505bce7ddd7454edc1d80ffc2568fc89a838acf955471b04f5a55` |
+| `custom_components/kostal_manager/translations/de.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
+| `custom_components/kostal_manager/translations/en.json` | `bac63b7c0fa435fd55c143dce5c204b61eefbf1aac7cdf276ca8cd83fef01453` |
+| `custom_components/kostal_manager/translations/nl.json` | `574135413f50638ec8a14e553fc60093cfc016babdb4b0db2286867a6b007022` |
 
 ## Licentie
 

@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): fc990555f43530a3a85f587fb481b1c46bd8e5c7fd231be4531def7b63151ad8
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 73589decb32d79218ed5faca6f713a82b36953a667db320aed109b2326fa431a
 """Zentrale Datenhaltung: Zuordnung, Zustände, abgeleitete Werte, KSEM."""
 from __future__ import annotations
 
@@ -15,6 +15,10 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 
 from .const import (
     CONF_BATTERY_INPUT,
+    CONF_FORECAST_LOW_RATIO,
+    CONF_FORECAST_SITE_PREFIX,
+    CONF_FORECAST_SOURCE,
+    CONF_FORECAST_UNDAMPENED,
     CONF_KOSTAL_ENTRY,
     CONF_KSEM_HOST,
     CONF_KSEM_INTERVAL,
@@ -29,6 +33,8 @@ from .const import (
     DOMAIN,
     EXPERIMENTAL_FEATURES,
     FLUSH_DELAY,
+    FORECAST_NONE,
+    FORECAST_SOURCES,
     KEY_UNITS,
     MIN_KSEM_INTERVAL,
     PERIODS,
@@ -36,6 +42,7 @@ from .const import (
     VERSION,
 )
 from .discovery import Mapped, map_kostal
+from .forecast import ForecastManager
 from .ksem import KsemClient, KsemError
 from .update_check import UpdateChecker
 
@@ -67,12 +74,20 @@ class Manager:
         self._flush_handle: Callable[[], None] | None = None
         self._unsub_states: Callable[[], None] | None = None
         self.update = UpdateChecker(hass, self._notify_now)
+        self.closing = False
+        self.forecast = ForecastManager(hass, self)
+        self.applied_core = self.core_options()
 
     # --- Optionen ------------------------------------------------------
     def opt(self, key: str, default: Any = None) -> Any:
         if key in self.entry.options:
             return self.entry.options[key]
         return self.entry.data.get(key, default)
+
+    def core_options(self) -> dict[str, Any]:
+        """Alle Optionen außer der Prognose. Ändert sich nur die Prognose, wird nicht neu geladen."""
+        merged = {**self.entry.data, **self.entry.options}
+        return {k: v for k, v in merged.items() if not k.startswith("forecast_")}
 
     @property
     def kostal_entry_id(self) -> str:
@@ -104,6 +119,7 @@ class Manager:
         self.update.async_start(self.entry)
         if self.ksem_configured:
             self._start_ksem()
+        await self.forecast.async_setup()
 
     def remap(self) -> None:
         """Zuordnung neu aufbauen und Zustandsüberwachung anpassen."""
@@ -123,6 +139,10 @@ class Manager:
             self._unsub_states = None
 
     async def async_shutdown(self) -> None:
+        # Offene Karten erfahren, dass die Integration neu lädt, und verbinden sich neu.
+        self.closing = True
+        self._notify_now()
+        await self.forecast.async_shutdown()
         if self._flush_handle:
             self._flush_handle()
             self._flush_handle = None
@@ -182,6 +202,10 @@ class Manager:
             self._notify_now()
 
         self._flush_handle = async_call_later(self.hass, FLUSH_DELAY, _flush)
+
+    @callback
+    def notify(self) -> None:
+        self._notify_now()
 
     @callback
     def _notify_now(self) -> None:
@@ -305,6 +329,45 @@ class Manager:
                     out[metric] = eid
         return out
 
+    def chart_sources(self) -> dict[str, dict[str, str]] | None:
+        """Entitäten für Stromdiagramm (Stunden-Energie) und Leistungsprofil (Leistung), gelesen aus der Langzeitstatistik."""
+        want_energy = self.feature_active("energy_chart")
+        want_power = self.feature_active("power_profile")
+        if not (want_energy or want_power):
+            return None
+        ent_reg = er.async_get(self.hass)
+        derived = lambda key: ent_reg.async_get_entity_id("sensor", DOMAIN, f"{self.entry.entry_id}_derived_{key}")  # noqa: E731
+        out: dict[str, dict[str, str]] = {"energy": {}, "power": {}}
+        if want_energy:
+            solar = derived("solar_energy_total")
+            if solar:
+                out["energy"]["solar"] = solar
+            for metric, key in (
+                ("home", "home_consumption_total"),
+                ("grid_in", "home_consumption_from_grid_total"),
+                ("grid_out", "energy_to_grid_total"),
+                ("bat_charge_pv", "battery_charge_from_pv_total"),
+                ("bat_charge_grid", "battery_charge_from_grid_total"),
+                ("bat_discharge", "battery_discharge_total"),
+            ):
+                mapped = self.kostal.get(key)
+                if mapped and not mapped.disabled:
+                    out["energy"][metric] = mapped.entity_id
+            if self.ksem_configured:
+                for metric, key in (("ksem_in", "energy_import"), ("ksem_out", "energy_export")):
+                    eid = ent_reg.async_get_entity_id("sensor", DOMAIN, f"{self.entry.entry_id}_ksem_{key}")
+                    if eid:
+                        out["energy"][metric] = eid
+        if want_power:
+            solar_p = derived("solar_power_strings")
+            if solar_p:
+                out["power"]["solar"] = solar_p
+            for metric, key in (("home", "home_power"), ("grid", "grid_power"), ("battery", "battery_power")):
+                mapped = self.kostal.get(key)
+                if mapped and not mapped.disabled:
+                    out["power"][metric] = mapped.entity_id
+        return out
+
     def _ksem_snapshot(self) -> dict[str, Any]:
         return {
             "configured": self.ksem_configured,
@@ -332,6 +395,8 @@ class Manager:
             "settings": self._settings(),
             "ksem": self._ksem_snapshot(),
             "history": self.history_sources(),
+            "charts": self.chart_sources(),
+            "forecast": self.forecast.meta(),
             "experimental": {
                 "enabled": True,
                 "count": len(EXPERIMENTAL_FEATURES),
@@ -383,4 +448,50 @@ class Manager:
                     blocking=True,
                 )
             return {}
+        if action == "refresh_forecast":
+            await self.forecast.async_refresh()
+            self._notify_now()
+            return {}
+        if action == "reset_forecast":
+            self.forecast.reset()
+            self._notify_now()
+            return {}
+        if action == "set_forecast":
+            return await self._set_forecast(data)
         raise ValueError("unknown_action")
+
+    async def _set_forecast(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Quelle und Zuordnung speichern. Wirkt sofort, ohne die Integration neu zu laden."""
+        source = data.get("source", self.forecast.preference)
+        if source not in FORECAST_SOURCES:
+            raise ValueError("unknown_source")
+        mapping = data.get("mapping") or {}
+        if not isinstance(mapping, dict):
+            raise ValueError("invalid_mapping")
+        choices = self.forecast.choices()
+        kind = source if source in ("solcast", "forecast_solar") else (
+            "solcast" if choices["available"]["solcast"] else "forecast_solar"
+        )
+        valid = {s["id"] for s in choices["sites"].get(kind, [])}
+        options = dict(self.entry.options)
+        options[CONF_FORECAST_SOURCE] = source
+        options[CONF_FORECAST_UNDAMPENED] = bool(data.get("undampened", self.forecast.undampened))
+        if "low_ratio" in data:
+            try:
+                options[CONF_FORECAST_LOW_RATIO] = max(10, min(100, int(data["low_ratio"])))
+            except (TypeError, ValueError) as err:
+                raise ValueError("invalid_low_ratio") from err
+        for n in (1, 2, 3):
+            key = f"{CONF_FORECAST_SITE_PREFIX}{n}"
+            if str(n) not in mapping:
+                continue
+            raw = mapping[str(n)]
+            value = FORECAST_NONE if not raw or raw == FORECAST_NONE else str(raw).replace("_", "-")
+            if value != FORECAST_NONE and value not in valid:
+                raise ValueError("unknown_site")
+            if value == FORECAST_NONE:
+                options.pop(key, None)
+            else:
+                options[key] = value
+        self.hass.config_entries.async_update_entry(self.entry, options=options)
+        return {}
