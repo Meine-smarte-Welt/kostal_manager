@@ -33,6 +33,12 @@ Karte und Sensoren für den Kostal PLENTICORE plus, aufgebaut auf der **offiziel
 - **Rückmeldung und „Meine smarte Welt“:** Im Tab *Einstellungen* stehen „Rückmeldung geben“, „Wunsch vorschlagen“, die Liste aller experimentellen Funktionen und die Links zu YouTube, Facebook, Instagram, TikTok, GitHub, Blog, Ticketsystem und „Unterstützen“.
 - Mehrsprachig (Deutsch, Englisch, Niederländisch) in Einrichtung, Entitäten und Karte.
 
+## Neu in 1.3.0
+
+- **Monate und Jahre (experimentell):** Im Tab *Statistik* siehst Du Erzeugung, Verbrauch, Netzbezug, Einspeisung sowie Batterie geladen und entladen je Monat und je Jahr.
+- **Vorjahresvergleich:** Liegen Werte aus dem Vorjahr vor, stehen sie daneben, mit Abweichung in Prozent. Verglichen werden nur Tage, die in beiden Jahren Werte haben, ohne den heutigen Tag.
+- Die Werte stammen aus der Langzeitstatistik von Home Assistant. Sie reichen so weit zurück, wie dort aufgezeichnet wurde.
+
 ## Neu in 1.2.0
 
 - **Solarprognose (experimentell):** Neuer Tab *Prognose*. Ist **Solcast** ([ha-solcast-solar](https://github.com/BJReplay/ha-solcast-solar)) oder **Forecast.Solar** ([Home Assistant](https://www.home-assistant.io/integrations/forecast_solar)) eingerichtet, zeigt die Karte die Prognose für heute und morgen als Graph: im Halbstundenraster, mit Spanne 10–90 % (nur Solcast), angepasster Prognose, bisher erzeugter Leistung und einer Linie für „jetzt“. Antippen oder Darüberfahren zeigt die Werte je Halbstunde.
@@ -221,6 +227,7 @@ Der Tab *Einstellungen* (Zahnrad) enthält: App-Version, Verbindung (gefundene u
 
 | Version | Änderung |
 |---|---|
+| **1.3.0** | Neu (experimentell): Monats- und Jahreswerte mit Vorjahresvergleich im Tab *Statistik*. |
 | **1.2.0** | Neu (experimentell): Tab *Prognose* mit Solcast und Forecast.Solar als Graph, je String und in Summe; Tagesabgleich und gelernte Anpassung für den nächsten Tag; Genauigkeit; Quelle in den Einstellungen wählbar; Prognose-Sensoren. Behoben: Seite sprang nach oben; Tab *Einstellungen* konnte fehlen. Verbessert: Karten verbinden sich nach Neuladen der Integration wieder. |
 | **1.1.0** | Experimentelles immer aktiv und gekennzeichnet (Schalter `experimental_enabled`, `exp_*`, `show_experimental` entfallen); Badge mit grünem Haken und rotem Kreuz an jeder Bedienstelle und in der Kopfzeile der Seitenleisten-Seite, ausgeblendet nach Rückmeldung; Tab *Einstellungen* mit „Darstellung“ und „Rückmeldung und Wunsch“ (Liste aller experimentellen Funktionen, „Meine smarte Welt“); Abo- und Unterstützen-Hinweis in Einrichtung, Optionen und README. |
 | **1.0.0b2** | Neues Symbol für Integration (`brand/`), Karte und Seitenleisten-Seite. Keine Funktionsänderung. |
@@ -233,7 +240,7 @@ Die `.py`-, `.js`- und `.yaml`-Dateien tragen in Zeile 1 ihre SHA-256-Prüfsumme
 | Datei | SHA-256 |
 |---|---|
 | `hacs.json` | `d448c6dd7a98d8741a9fdcf500def761d4824c3b18c4a269246616f0c4f27a79` |
-| `custom_components/kostal_manager/manifest.json` | `db2b605adfb2fb0b56c9a621dcc391c4748a74d6f67c33b42d800bc1d02c4f62` |
+| `custom_components/kostal_manager/manifest.json` | `22573c855528f5c33aec27b80f649b9912bed54e0b5c31bfd10e5da7e752db5b` |
 | `custom_components/kostal_manager/strings.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
 | `custom_components/kostal_manager/icons.json` | `ec9720e4d2be322a2f1a8cd5485d2360bc97dce15ef0f896686b679507b9427e` |
 | `custom_components/kostal_manager/translations/de.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |

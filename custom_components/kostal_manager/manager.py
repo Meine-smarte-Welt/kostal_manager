@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 73589decb32d79218ed5faca6f713a82b36953a667db320aed109b2326fa431a
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 67dd7706fb625227c8a8b6121bb2e230a75c6261097f3b5dd1df441ec5f432f5
 """Zentrale Datenhaltung: Zuordnung, Zustände, abgeleitete Werte, KSEM."""
 from __future__ import annotations
 
@@ -368,6 +368,40 @@ class Manager:
                     out["power"][metric] = mapped.entity_id
         return out
 
+    def year_sources(self) -> dict[str, list[str]] | None:
+        """Energiezähler für Monats- und Jahreswerte, gelesen aus der Langzeitstatistik (experimentell).
+
+        Je Wert eine Liste von Entitäten, die die Karte je Tag addiert. Vorrang haben die Zähler der
+        Kostal-Integration: Sie reichen meist weiter zurück als eigene Sensoren und der KSEM.
+        """
+        if not self.feature_active("year_compare"):
+            return None
+        ent_reg = er.async_get(self.hass)
+
+        def mapped(*keys: str) -> list[str]:
+            return [m.entity_id for m in (self.kostal.get(k) for k in keys) if m and not m.disabled]
+
+        def own(key: str) -> list[str]:
+            eid = ent_reg.async_get_entity_id("sensor", DOMAIN, f"{self.entry.entry_id}_{key}")
+            return [eid] if eid else []
+
+        solar = mapped(*(f"energy_pv{n}_total" for n in self.strings))
+        if len(solar) != len(self.strings):
+            solar = own("derived_solar_energy_total")
+        grid_in = mapped("home_consumption_from_grid_total", "battery_charge_from_grid_total")
+        if not mapped("home_consumption_from_grid_total"):
+            grid_in = own("ksem_energy_import") if self.ksem_configured else []
+        grid_out = mapped("energy_to_grid_total") or (own("ksem_energy_export") if self.ksem_configured else [])
+        out = {
+            "solar": solar,
+            "home": mapped("home_consumption_total"),
+            "grid_in": grid_in,
+            "grid_out": grid_out,
+            "bat_chg": mapped("battery_charge_from_pv_total", "battery_charge_from_grid_total"),
+            "bat_dis": mapped("battery_discharge_total"),
+        }
+        return {k: v for k, v in out.items() if v}
+
     def _ksem_snapshot(self) -> dict[str, Any]:
         return {
             "configured": self.ksem_configured,
@@ -396,6 +430,7 @@ class Manager:
             "ksem": self._ksem_snapshot(),
             "history": self.history_sources(),
             "charts": self.chart_sources(),
+            "years": self.year_sources(),
             "forecast": self.forecast.meta(),
             "experimental": {
                 "enabled": True,

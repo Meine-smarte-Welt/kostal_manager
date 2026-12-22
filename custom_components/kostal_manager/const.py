@@ -1,9 +1,9 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 66f9feaf9334a455da13d03267d58879f687e33b367ae651d8ed4e00af4c4997
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 3a325df92d68b95aa883de5e202ad0207313600b3ce5d3620eb44a218a9e6531
 """Konstanten für den Kostal Manager."""
 from __future__ import annotations
 
 DOMAIN = "kostal_manager"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 GITHUB_REPO = "Meine-smarte-Welt/kostal_manager"
 KOSTAL_DOMAIN = "kostal_plenticore"
 CARD_FILE = "kostal-manager-card.js"
@@ -74,6 +74,7 @@ EXPERIMENTAL_FEATURES: dict[str, dict[str, str]] = {
     "forecast_week": {"since": "1.2.0", "icon": "mdi:calendar-week"},
     "power_profile": {"since": "1.2.0", "icon": "mdi:chart-line"},
     "energy_chart": {"since": "1.2.0", "icon": "mdi:chart-bar-stacked"},
+    "year_compare": {"since": "1.3.0", "icon": "mdi:calendar-month"},
 }
 
 ACTIONS = ("refresh", "enable_sensors", "set_number", "set_switch", "refresh_forecast", "reset_forecast", "set_forecast")

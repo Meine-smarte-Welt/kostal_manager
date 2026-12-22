@@ -1,6 +1,6 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2753cab106fc3cd16b0a42e20b628340f53247266d9d7b16cfe5d493c011b72e
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2107287683d6f71a21040a3fa4a06a529be1c3a83123da604b60cbb17bec2dd8
 /* Kostal Manager Card – Meine smarte Welt */
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.3.0";
 /* Symbol wird wie die Karte aus dem Ordner /kostal_manager_files/ ausgeliefert (const.py: URL_BASE) */
 const ICON_URL = "/kostal_manager_files/kostal-manager-icon.png";
 const CARD_TAG = "kostal-manager-card";
@@ -56,6 +56,9 @@ const EXPERIMENTAL = [
   { key: "energy_chart", since: "1.2.0", icon: "mdi:chart-bar-stacked",
     gruppe: { de: "Statistik", en: "Statistics", nl: "Statistiek" },
     label: { de: "Stromdiagramm je Stunde wie im Energie-Dashboard", en: "Hourly electricity chart like the Energy dashboard", nl: "Stroomdiagram per uur zoals in het Energie-dashboard" } },
+  { key: "year_compare", since: "1.3.0", icon: "mdi:calendar-month",
+    gruppe: { de: "Statistik", en: "Statistics", nl: "Statistiek" },
+    label: { de: "Monats- und Jahreswerte mit Vorjahresvergleich", en: "Monthly and yearly values compared with the previous year", nl: "Maand- en jaarwaarden vergeleken met het vorige jaar" } },
 ];
 const CATEGORY_ICON_COLOR_KEYS = Object.fromEntries(TAB_ORDER.map((k) => [k, `color_icon_${k}`]));
 
@@ -75,6 +78,56 @@ const COLOR_CONFIG_KEYS = {
   forecast: { cssVar: "--plm-color-forecast", fallback: "#8d99a6" },
   forecast_adj: { cssVar: "--plm-color-forecast-adj", fallback: "#00acc1" },
 };
+/* ---------- Monats- und Jahreswerte: reine Rechenfunktionen ---------- */
+const YC_METRICS = ["solar", "home", "grid_in", "grid_out", "bat_chg", "bat_dis"];
+const ycPad = (n) => String(n).padStart(2, "0");
+const ycKey = (d) => `${d.getFullYear()}-${ycPad(d.getMonth() + 1)}-${ycPad(d.getDate())}`;
+/* Tageswerte je Messwert. Ein Tag zählt nur, wenn alle Zähler des Werts an diesem Tag etwas liefern. */
+function ycBuild(res, src) {
+  const out = {};
+  for (const [metric, ids] of Object.entries(src)) {
+    const maps = ids.map((id) => {
+      const m = new Map();
+      for (const r of (res && res[id]) || []) {
+        if (typeof r.change === "number" && Number.isFinite(r.change)) m.set(ycKey(new Date(r.start)), Math.max(0, r.change));
+      }
+      return m;
+    });
+    const days = new Map();
+    for (const [k, v] of maps[0] || []) {
+      if (maps.every((m) => m.has(k))) days.set(k, maps.length > 1 ? maps.reduce((a, m) => a + m.get(k), 0) : v);
+    }
+    out[metric] = days;
+  }
+  return out;
+}
+function ycYears(days) { return [...new Set([...days.keys()].map((k) => Number(k.slice(0, 4))))].sort((a, b) => a - b); }
+/* Zeitraum: ganzes Jahr (month = null) oder ein Monat (1 bis 12).
+   sum/prev: alle vorhandenen Tage; cur/old: nur Tage, die in beiden Jahren vorliegen (ohne heute). */
+function ycPeriod(days, year, month, today) {
+  const head = month ? `${year}-${ycPad(month)}-` : `${year}-`;
+  const prevHead = month ? `${year - 1}-${ycPad(month)}-` : `${year - 1}-`;
+  const todayKey = ycKey(today);
+  const r = { sum: 0, n: 0, prev: 0, prevN: 0, cur: 0, old: 0, matched: 0, expected: 0, complete: false };
+  for (const [k, v] of days) {
+    if (k.startsWith(prevHead)) { r.prev += v; r.prevN++; }
+    if (!k.startsWith(head)) continue;
+    r.sum += v; r.n++;
+    const before = `${year - 1}${k.slice(4)}`;
+    if (k !== todayKey && days.has(before)) { r.cur += v; r.old += days.get(before); r.matched++; }
+  }
+  const from = new Date(year, month ? month - 1 : 0, 1, 12), to = new Date(year, month || 12, 0, 12);
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12);
+  const end = to < yesterday ? to : yesterday;
+  r.expected = end < from ? 0 : Math.round((end - from) / 86400000) + 1;
+  let have = 0;
+  for (const k of days.keys()) if (k.startsWith(head) && k !== todayKey) have++;
+  r.complete = have >= r.expected;
+  r.running = to >= new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+  r.delta = r.matched && r.old > 0 ? ((r.cur - r.old) / r.old) * 100 : null;
+  return r;
+}
+
 const SAFE_COLOR_RE = /^[a-zA-Z0-9#(),.%\-\s]+$/;
 function sanitizeColor(v) {
   const t = String(v || "").trim();
@@ -84,6 +137,7 @@ function sanitizeColor(v) {
 /* ---------- Sprachen ---------- */
 const I18N = {
   de: {
+    yc_title: "Monate und Jahre", yc_months: "Monate", yc_years: "Jahre", yc_solar: "Erzeugung", yc_home: "Verbrauch", yc_grid_in: "Netzbezug", yc_grid_out: "Einspeisung", yc_bat_chg: "Batterie geladen", yc_bat_dis: "Batterie entladen", yc_month: "Monat", yc_year: "Jahr", yc_total: "Summe {y}", yc_delta: "Δ Vorjahr", yc_same: "Gleiche Tage {y} / {p}", yc_hint: "Δ vergleicht nur Tage, die in beiden Jahren Werte haben, ohne den heutigen Tag. * = unvollständig oder noch nicht zu Ende.", yc_noprev: "Für {p} liegen noch keine Werte vor. Der Vergleich erscheint, sobald es Vorjahreswerte gibt.", yc_days: "{n} Tage verglichen", yc_since: "Werte ab {d}", yc_none: "Dafür fehlen Energiezähler. Aktiviere die Kostal-Sensoren (Einstellungen).", yc_empty: "Noch keine Werte in der Langzeitstatistik.", yc_loading: "Lade Statistik …", yc_error: "Die Statistik konnte nicht geladen werden.", yc_prev: "Früheres Jahr", yc_next: "Späteres Jahr",
     tab_overview: "Übersicht", tab_strings: "Strings", tab_battery: "Batterie", tab_stats: "Statistik",
     tab_ksem: "KSEM", tab_settings: "Einstellungen",
     h7_title: "Letzte 7 Tage", h7_none: "Für das Diagramm fehlen Energiezähler. Aktiviere die Kostal-Sensoren (Einstellungen).", h7_empty: "Noch keine Verlaufsdaten für diesen Wert.", h7_loading: "Lade Verlauf …", h7_error: "Verlauf konnte nicht geladen werden.",
@@ -152,6 +206,7 @@ const I18N = {
     ch_power_hint: "Mittelwert je 5 Minuten. Netz: positiv = Bezug, negativ = Einspeisung. Batterie: positiv = Entladen, negativ = Laden.",
   },
   en: {
+    yc_title: "Months and years", yc_months: "Months", yc_years: "Years", yc_solar: "Generation", yc_home: "Consumption", yc_grid_in: "Grid import", yc_grid_out: "Feed-in", yc_bat_chg: "Battery charged", yc_bat_dis: "Battery discharged", yc_month: "Month", yc_year: "Year", yc_total: "Total {y}", yc_delta: "Δ prev. year", yc_same: "Same days {y} / {p}", yc_hint: "Δ only compares days that have values in both years, excluding today. * = incomplete or still running.", yc_noprev: "There are no values for {p} yet. The comparison appears once previous-year values exist.", yc_days: "{n} days compared", yc_since: "Values from {d}", yc_none: "Energy counters are missing. Enable the Kostal sensors (Settings).", yc_empty: "No values in long-term statistics yet.", yc_loading: "Loading statistics …", yc_error: "The statistics could not be loaded.", yc_prev: "Earlier year", yc_next: "Later year",
     tab_overview: "Overview", tab_strings: "Strings", tab_battery: "Battery", tab_stats: "Statistics",
     tab_ksem: "KSEM", tab_settings: "Settings",
     h7_title: "Last 7 days", h7_none: "The chart needs energy counters. Enable the Kostal sensors (Settings).", h7_empty: "No history yet for this value.", h7_loading: "Loading history …", h7_error: "History could not be loaded.",
@@ -220,6 +275,7 @@ const I18N = {
     ch_power_hint: "Mean per 5 minutes. Grid: positive = import, negative = feed-in. Battery: positive = discharging, negative = charging.",
   },
   nl: {
+    yc_title: "Maanden en jaren", yc_months: "Maanden", yc_years: "Jaren", yc_solar: "Opwek", yc_home: "Verbruik", yc_grid_in: "Netafname", yc_grid_out: "Teruglevering", yc_bat_chg: "Batterij geladen", yc_bat_dis: "Batterij ontladen", yc_month: "Maand", yc_year: "Jaar", yc_total: "Totaal {y}", yc_delta: "Δ vorig jaar", yc_same: "Zelfde dagen {y} / {p}", yc_hint: "Δ vergelijkt alleen dagen met waarden in beide jaren, zonder vandaag. * = onvolledig of nog niet afgelopen.", yc_noprev: "Voor {p} zijn er nog geen waarden. De vergelijking verschijnt zodra er waarden van het vorige jaar zijn.", yc_days: "{n} dagen vergeleken", yc_since: "Waarden vanaf {d}", yc_none: "Er ontbreken energietellers. Schakel de Kostal-sensoren in (Instellingen).", yc_empty: "Nog geen waarden in de langetermijnstatistiek.", yc_loading: "Statistiek laden …", yc_error: "De statistiek kon niet worden geladen.", yc_prev: "Eerder jaar", yc_next: "Later jaar",
     tab_overview: "Overzicht", tab_strings: "Strings", tab_battery: "Batterij", tab_stats: "Statistiek",
     tab_ksem: "KSEM", tab_settings: "Instellingen",
     h7_title: "Laatste 7 dagen", h7_none: "Voor het diagram ontbreken energietellers. Schakel de Kostal-sensoren in (Instellingen).", h7_empty: "Nog geen verloop voor deze waarde.", h7_loading: "Verloop laden …", h7_error: "Verloop kon niet worden geladen.",
@@ -609,6 +665,19 @@ ha-card { padding:12px; overflow:hidden; }
 .tabs.compact .tab span.lbl { display:none; }
 .tabs.compact .tab { flex:1 1 0; min-width:0; justify-content:center; padding:8px 4px; }
 .seg.wrap { display:flex; flex-wrap:wrap; }
+.ycbars { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; height:140px; margin:4px 0 8px; }
+.yccol { display:flex; flex-direction:column; min-width:0; }
+.ycpair { flex:1; display:flex; align-items:flex-end; justify-content:center; gap:2px; }
+.ycpair i { flex:1; max-width:12px; background:var(--c); border-radius:3px 3px 0 0; }
+.ycpair i.old, .legend span.ycold::before { opacity:.4; }
+.yctab { width:100%; border-collapse:collapse; font-size:.9em; margin:8px 0; }
+.yctab th { font-weight:400; color:var(--secondary-text-color); text-align:right; padding:3px 2px; }
+.yctab td { text-align:right; padding:4px 2px; border-top:1px dashed var(--divider-color); white-space:nowrap; }
+.yctab th:first-child, .yctab td:first-child { text-align:left; }
+.yctab td.ycwide { width:100%; padding:4px 8px; text-align:left; }
+.yctab td.ycwide i { display:block; height:10px; background:var(--c); border-radius:5px; }
+.ycd { font-weight:600; }
+.ychint { font-size:.8em; color:var(--secondary-text-color); margin-top:8px; }
 .h7 { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; height:160px; margin-bottom:8px; }
 .h7col { display:flex; flex-direction:column; min-width:0; }
 .h7val { font-size:.75em; color:var(--secondary-text-color); height:1.3em; text-align:center; white-space:nowrap; }
@@ -773,6 +842,11 @@ class PlenticoreManagerCard extends HTMLElement {
     this._chDay = 0;
     this._chHide = new Set();
     this._chHoverIdx = {};
+    this._yc = null;
+    this._ycV = 0;
+    this._ycMetric = "solar";
+    this._ycView = "months";
+    this._ycSel = null;
   }
 
   static getConfigElement() { return document.createElement(EDITOR_TAG); }
@@ -912,7 +986,7 @@ class PlenticoreManagerCard extends HTMLElement {
     if (this._mswOffen()) { this._mswWartet = true; return; }
     const tabs = this._visibleTabs();
     const tab = this._currentTab(tabs);
-    const sig = JSON.stringify([this._snap, this._err, tab, this._popup, this._confirm, this._period, this._lang, this._toast, this._events.length, this._config, this._hist, this._histMetric, this._fcV, this._fcDay, this._fcSeries, this._fcDraft, this._fcCum, this._chV, this._chDay, [...this._chHide].join(",")]);
+    const sig = JSON.stringify([this._snap, this._err, tab, this._popup, this._confirm, this._period, this._lang, this._toast, this._events.length, this._config, this._hist, this._histMetric, this._fcV, this._fcDay, this._fcSeries, this._fcDraft, this._fcCum, this._chV, this._chDay, [...this._chHide].join(","), this._ycV, this._ycMetric, this._ycView, this._ycSel]);
     if (sig === this._sig) return;
     this._sig = sig;
     const keep = this._captureUi();
@@ -1161,7 +1235,8 @@ class PlenticoreManagerCard extends HTMLElement {
       cards.push(`<div class="card2"><h4><ha-icon icon="mdi:battery-charging"></ha-icon>${esc(this._t("st_battery"))}</h4>${bb.map((x) => this._hbar(x[0], x[1], mx, x[2])).join("")}${eff !== null && eff !== undefined ? `<div class="section-title" style="margin-top:8px">${esc(this._t("st_efficiency"))}${this._mswSlot("efficiency")}</div><div class="settings-line"><span class="l">${esc(this._t("st_efficiency_hint"))}</span><span class="r">${esc(this._fmt(eff, "%"))}</span></div>` : ""}</div>`);
     }
     const chart = (this._expOn("history7") ? this._histChart() : "") + (this._expOn("forecast_week") ? this._fcWeek() : "");
-    return `${this._chartBlock()}${seg}${cards.length ? cards.join("") : `<div class="hint">${esc(this._t("no_data"))}</div>${this._enableBtn()}`}${chart}`;
+    const years = this._expOn("year_compare") ? this._yearBlock() : "";
+    return `${this._chartBlock()}${seg}${cards.length ? cards.join("") : `<div class="hint">${esc(this._t("no_data"))}</div>${this._enableBtn()}`}${chart}${years}`;
   }
 
 
@@ -1746,6 +1821,86 @@ class PlenticoreManagerCard extends HTMLElement {
   }
 
   /* ---------- Popup ---------- */
+  /* ---------- Monats- und Jahreswerte mit Vorjahresvergleich (experimentell) ---------- */
+  _ycFetch() {
+    const src = this._snap.years;
+    if (!src || !Object.keys(src).length || !this._hass || typeof this._hass.callWS !== "function") return;
+    const key = JSON.stringify(src);
+    const c = this._yc;
+    if (c && c.key === key && (c.loading || Date.now() - c.ts < 600000)) return;
+    const start = new Date(new Date().getFullYear() - 10, 0, 1);
+    this._yc = { key, loading: true, ts: Date.now(), data: c && c.key === key ? c.data : null, error: false };
+    this._hass.callWS({ type: "recorder/statistics_during_period", start_time: start.toISOString(), statistic_ids: [...new Set(Object.values(src).flat())], period: "day", types: ["change"], units: { energy: "kWh" } })
+      .then((res) => { this._yc = { key, loading: false, ts: Date.now(), data: ycBuild(res, src), error: false }; this._ycV++; this._render(); })
+      .catch(() => { this._yc = { key, loading: false, ts: Date.now(), data: null, error: true }; this._ycV++; this._render(); });
+  }
+  _ycDateFmt(opts, date) {
+    let f; try { f = new Intl.DateTimeFormat(this._lang && this._lang.startsWith("sr") ? "en" : (this._lang || "en"), opts); } catch (e) { f = new Intl.DateTimeFormat("en", opts); }
+    return f.format(date);
+  }
+  _ycDelta(r, metric) {
+    if (r.delta === null) return `<span class="ycd">–</span>`;
+    const up = r.delta > 0.5, down = r.delta < -0.5;
+    let cls = "";
+    if (metric === "solar") cls = up ? "ok" : down ? "warn" : "";
+    if (metric === "grid_in") cls = up ? "warn" : down ? "ok" : "";
+    const part = r.matched < r.expected;
+    return `<span class="ycd ${cls}" title="${esc(this._t("yc_days", { n: r.matched }))}">${esc(`${r.delta > 0 ? "+" : ""}${this._n(r.delta, 0)} %`)}${part ? "*" : ""}</span>`;
+  }
+  _ycVal(sum, n, complete) {
+    return n ? `${esc(this._n(sum, sum >= 100 ? 0 : 1))}${complete ? "" : "*"}` : "–";
+  }
+  _yearBlock() {
+    const head = `<div class="section-title"><ha-icon icon="mdi:calendar-month"></ha-icon><span class="grow">${esc(this._t("yc_title"))}</span>${this._mswSlot("year_compare")}</div>`;
+    const src = this._snap.years;
+    const avail = YC_METRICS.filter((m) => src && src[m]);
+    if (!avail.length) return `${head}<div class="hint">${esc(this._t("yc_none"))}</div>`;
+    this._ycFetch();
+    const c = this._yc;
+    if (!c || (c.loading && !c.data)) return `${head}<div class="hint">${esc(this._t("yc_loading"))}</div>`;
+    if (c.error || !c.data) return `${head}<div class="hint">${esc(this._t("yc_error"))}</div>`;
+    const metric = avail.includes(this._ycMetric) ? this._ycMetric : avail[0];
+    const chips = `<div class="seg wrap">${avail.map((m) => `<button data-ycmetric="${m}" class="${m === metric ? "on" : ""}">${esc(this._t("yc_" + m))}</button>`).join("")}</div>`;
+    const view = this._ycView === "years" ? "years" : "months";
+    const seg = `<div class="seg">${["months", "years"].map((v) => `<button data-ycview="${v}" class="${v === view ? "on" : ""}">${esc(this._t("yc_" + v))}</button>`).join("")}</div>`;
+    const days = c.data[metric] || new Map();
+    const years = ycYears(days);
+    if (!years.length) return `${head}${chips}<div class="hint">${esc(this._t("yc_empty"))}</div>`;
+    const first = [...days.keys()].sort()[0];
+    const since = esc(this._t("yc_since", { d: this._ycDateFmt({ day: "numeric", month: "short", year: "numeric" }, new Date(first + "T12:00:00")) }));
+    const col = this._col({ solar: "solar", home: "home", grid_in: "grid", grid_out: "success", bat_chg: "battery", bat_dis: "battery" }[metric]);
+    const today = new Date();
+    const body = view === "years" ? this._ycYearRows(days, years, metric, col, today) : this._ycMonthRows(days, years, metric, col, today);
+    return `${head}${chips}<div>${seg}</div><div class="card2 yc">${body}<div class="ychint">${esc(this._t("yc_hint"))} ${since}.</div></div>`;
+  }
+  _ycMonthRows(days, years, metric, col, today) {
+    const year = years.includes(this._ycSel) ? this._ycSel : years[years.length - 1];
+    const i = years.indexOf(year);
+    const nav = `<div class="chnav"><button class="btn small" data-ycyear="${years[i - 1] ?? ""}" ${i > 0 ? "" : "disabled"} title="${esc(this._t("yc_prev"))}">‹</button><span class="grow">${year}</span><button class="btn small" data-ycyear="${years[i + 1] ?? ""}" ${i < years.length - 1 ? "" : "disabled"} title="${esc(this._t("yc_next"))}">›</button></div>`;
+    const months = Array.from({ length: 12 }, (_, m) => ({ m: m + 1, r: ycPeriod(days, year, m + 1, today) }));
+    const hasPrev = months.some((x) => x.r.prevN);
+    const mx = Math.max(0.001, ...months.map((x) => Math.max(x.r.sum, x.r.prev)));
+    const bar = (v, n, cls) => (n ? `<i class="${cls}" style="height:${Math.max(2, (v / mx) * 100)}%;--c:${col}"></i>` : "");
+    const chart = `<div class="ycbars">${months.map((x) => {
+      const d = new Date(year, x.m - 1, 15);
+      return `<div class="yccol" title="${esc(`${this._ycDateFmt({ month: "long" }, d)}: ${x.r.n ? this._fmt(x.r.sum, "kWh") : "–"}${x.r.prevN ? ` · ${year - 1}: ${this._fmt(x.r.prev, "kWh")}` : ""}`)}"><div class="ycpair">${hasPrev ? bar(x.r.prev, x.r.prevN, "old") : ""}${bar(x.r.sum, x.r.n, "")}</div><div class="h7day">${esc(this._ycDateFmt({ month: "narrow" }, d))}</div></div>`;
+    }).join("")}</div>`;
+    const legend = hasPrev ? `<div class="legend"><span class="ycold" style="--c:${col}">${year - 1}</span><span style="--c:${col}">${year}</span></div>` : "";
+    const rows = months.filter((x) => x.r.n || x.r.prevN).map((x) => `<tr><td>${esc(this._ycDateFmt({ month: "short" }, new Date(year, x.m - 1, 15)))}</td><td><b>${this._ycVal(x.r.sum, x.r.n, x.r.complete && !x.r.running)}</b></td>${hasPrev ? `<td>${this._ycVal(x.r.prev, x.r.prevN, x.r.prevN >= new Date(year - 1, x.m, 0).getDate())}</td><td>${this._ycDelta(x.r, metric)}</td>` : ""}</tr>`).join("");
+    const table = `<table class="yctab"><thead><tr><th>${esc(this._t("yc_month"))} (kWh)</th><th>${year}</th>${hasPrev ? `<th>${year - 1}</th><th>${esc(this._t("yc_delta"))}</th>` : ""}</tr></thead><tbody>${rows}</tbody></table>`;
+    const y = ycPeriod(days, year, null, today);
+    let sum = this._line(this._t("yc_total", { y: year }), `${esc(this._fmt(y.sum, "kWh"))}${y.complete && !y.running ? "" : "*"}`);
+    if (y.matched) sum += this._line(this._t("yc_same", { y: year, p: year - 1 }), `${esc(this._fmt(y.cur, "kWh"))} / ${esc(this._fmt(y.old, "kWh"))} ${this._ycDelta(y, metric)}`);
+    const none = hasPrev ? "" : `<div class="hint">${esc(this._t("yc_noprev", { p: year - 1 }))}</div>`;
+    return `${nav}${chart}${legend}${table}${sum}${none}`;
+  }
+  _ycYearRows(days, years, metric, col, today) {
+    const list = years.map((y) => ({ y, r: ycPeriod(days, y, null, today) }));
+    const mx = Math.max(0.001, ...list.map((x) => x.r.sum));
+    const rows = list.slice().reverse().map((x) => `<tr><td>${x.y}</td><td class="ycwide"><i style="width:${Math.max(2, (x.r.sum / mx) * 100)}%;--c:${col}"></i></td><td><b>${this._ycVal(x.r.sum, x.r.n, x.r.complete && !x.r.running)}</b></td><td>${this._ycDelta(x.r, metric)}</td></tr>`).join("");
+    return `<table class="yctab"><thead><tr><th>${esc(this._t("yc_year"))}</th><th></th><th>kWh</th><th>${esc(this._t("yc_delta"))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
   _popupHtml() {
     if (!this._popup || !this._snap) return "";
     const [kind, id] = this._popup.split(":");
@@ -1766,6 +1921,9 @@ class PlenticoreManagerCard extends HTMLElement {
     const root = this.shadowRoot;
     root.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => { this._tab = el.dataset.tab; this._confirm = null; this._render(); }));
     root.querySelectorAll("[data-hmetric]").forEach((el) => el.addEventListener("click", () => { this._histMetric = el.dataset.hmetric; this._render(); }));
+    root.querySelectorAll("[data-ycmetric]").forEach((el) => el.addEventListener("click", () => { this._ycMetric = el.dataset.ycmetric; this._render(); }));
+    root.querySelectorAll("[data-ycview]").forEach((el) => el.addEventListener("click", () => { this._ycView = el.dataset.ycview; this._render(); }));
+    root.querySelectorAll("[data-ycyear]").forEach((el) => el.addEventListener("click", () => { if (el.dataset.ycyear) { this._ycSel = Number(el.dataset.ycyear); this._render(); } }));
     root.querySelectorAll("[data-period]").forEach((el) => el.addEventListener("click", () => { this._period = el.dataset.period; this._render(); }));
     root.querySelectorAll("details[data-k]").forEach((el) => el.addEventListener("toggle", () => { this._acc[el.dataset.k] = el.open; }));
     root.querySelectorAll("[data-pop]").forEach((el) => {

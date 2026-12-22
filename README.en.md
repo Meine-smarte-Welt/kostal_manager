@@ -34,6 +34,12 @@ This English README is a full translation of the German one (not checked by nati
 - **Feedback and "Meine smarte Welt":** the *Settings* tab contains "Give feedback", "Request a feature", the list of all experimental features and the links to YouTube, Facebook, Instagram, TikTok, GitHub, blog, ticket system and "Support".
 - Multilingual (German, English, Dutch) in setup, entities and card.
 
+## New in 1.3.0
+
+- **Months and years (experimental):** The *Statistics* tab shows generation, consumption, grid import, feed-in and battery charge and discharge per month and per year.
+- **Previous year:** If values from the previous year exist, they are shown next to it with the difference in percent. Only days with values in both years are compared, excluding today.
+- The values come from Home Assistant long-term statistics and reach back as far as they were recorded there.
+
 ## New in 1.2.0
 
 - **Solar forecast (experimental):** new *Forecast* tab. If **Solcast** ([ha-solcast-solar](https://github.com/BJReplay/ha-solcast-solar)) or **Forecast.Solar** ([Home Assistant](https://www.home-assistant.io/integrations/forecast_solar)) is set up, the card graphs the forecast for today and tomorrow in half-hour steps, with a 10–90 % range (Solcast only), the adjusted forecast, power generated so far and a "now" line. Hover or tap for the values per half hour.
@@ -221,6 +227,7 @@ The *Settings* tab (gear) contains: app version, connection (found and disabled 
 
 | Version | Change |
 |---|---|
+| **1.3.0** | New (experimental): monthly and yearly values compared with the previous year in the *Statistics* tab. |
 | **1.2.0** | New (experimental): *Forecast* tab with Solcast and Forecast.Solar as a graph, per string and in total; daily comparison and learned adjustment for the next day; accuracy; source selectable in Settings; forecast sensors. Fixed: page jumped to the top; *Settings* tab could be missing. Improved: cards reconnect after the integration reloads. |
 | **1.1.0** | Experimental features always active and marked (switches `experimental_enabled`, `exp_*`, `show_experimental` removed); badge with green check mark and red cross at every place of use and in the header bar of the sidebar page, hidden after feedback; *Settings* tab with "Display" and "Feedback and requests" (list of all experimental features, "Meine smarte Welt"); subscribe and support note in setup, options and README. |
 | **1.0.0b2** | New icon for integration (`brand/`), card and sidebar page. No functional change. |
@@ -233,7 +240,7 @@ The `.py`, `.js` and `.yaml` files carry their SHA-256 checksum in line 1 (conte
 | Datei | SHA-256 |
 |---|---|
 | `hacs.json` | `d448c6dd7a98d8741a9fdcf500def761d4824c3b18c4a269246616f0c4f27a79` |
-| `custom_components/kostal_manager/manifest.json` | `db2b605adfb2fb0b56c9a621dcc391c4748a74d6f67c33b42d800bc1d02c4f62` |
+| `custom_components/kostal_manager/manifest.json` | `22573c855528f5c33aec27b80f649b9912bed54e0b5c31bfd10e5da7e752db5b` |
 | `custom_components/kostal_manager/strings.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
 | `custom_components/kostal_manager/icons.json` | `ec9720e4d2be322a2f1a8cd5485d2360bc97dce15ef0f896686b679507b9427e` |
 | `custom_components/kostal_manager/translations/de.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |

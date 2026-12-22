@@ -1,6 +1,6 @@
 # Experimentelle Funktionen – Kostal Manager
 
-Stand: 2026-12-13 · Version: 1.2.0
+Stand: 2026-12-22 · Version: 1.3.0
 
 Diese Funktionen sind **noch nicht bestätigt**. Seit 1.1.0 sind sie immer aktiv und mit dem Badge „Experimentell“ gekennzeichnet; die früheren Schalter (`experimental_enabled`, `exp_*`, `show_experimental`) entfallen.
 Funktioniert eine davon bei dir (oder nicht)? Fahr in der Karte mit der Maus über „Experimentell“ (am Handy antippen) und wähle ✓ oder ✕, oder öffne ein Issue: https://github.com/Meine-smarte-Welt/kostal_manager/issues
@@ -22,6 +22,7 @@ Hinweis zur Einstufung: Alles wurde nur gegen Testdaten und simulierte Schnittst
 | Prognose gegen Erzeugung als Wochenansicht | `forecast_week` | 1.2.0 | Neu gebaut, nur mit nachgebildeten Daten im Browser geprüft. | 1. Nach einigen Tagen: Statistik-Tab, Abschnitt „Prognose gegen Erzeugung (7 Tage)“. 2. Balken und Abweichung je Tag mit der Genauigkeit im Prognose-Tab vergleichen. | – | offen |
 | Leistungsprofil (Solar, Haus, Netz, Batterie) | `power_profile` | 1.2.0 | Neu gebaut, nur gegen nachgebildete Statistikantworten geprüft, nicht gegen die echte Langzeitstatistik. Vorzeichen: Netz positiv = Bezug, Batterie positiv = Entladen (aus der Kostal-Zuordnung übernommen, nicht verifiziert). | 1. Statistik-Tab: Kurven für heute gegen das Energie-Dashboard bzw. die Kostal-Oberfläche vergleichen. 2. Vorzeichen von Netz und Batterie prüfen (Laden/Entladen, Bezug/Einspeisung). 3. Mit den Pfeilen auf Vortage blättern. 4. Legenden-Chips blenden Reihen aus. | – | offen |
 | Stromdiagramm je Stunde (wie Energie-Dashboard) | `energy_chart` | 1.2.0 | Neu gebaut, nur gegen nachgebildete Statistikantworten geprüft. Die Summe „Verbrauch“ kommt vom Hausverbrauchszähler. | 1. Statistik-Tab, Diagramm „Strom“ neben das Energie-Dashboard legen: Stundenbalken (Solar, Netzbezug, Batterie entladen oben; Einspeisung, Batterie laden unten) und Verbrauch vergleichen. 2. Mit KSEM: Bezug/Einspeisung stammen aus dem KSEM. 3. Vortage blättern. | – | offen |
+| Monats- und Jahreswerte mit Vorjahresvergleich | `year_compare` | 1.3.0 | Neu gebaut, nur mit nachgebildeten Statistikantworten geprüft, nicht gegen die echte Langzeitstatistik. | 1. Statistik-Tab öffnen, unten „Monate und Jahre“. 2. Einen Monat und das laufende Jahr mit dem Energie-Dashboard vergleichen. 3. Alle sechs Werte durchschalten, Ansicht „Jahre“ prüfen. 4. Mit Vorjahreswerten: Abweichung an einem Monat nachrechnen. | – | offen |
 
 ## Nicht experimentell, aber ungeprüft
 

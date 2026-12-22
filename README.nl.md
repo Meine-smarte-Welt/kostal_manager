@@ -34,6 +34,12 @@ Deze Nederlandse README is een volledige vertaling van de Duitse (niet gecontrol
 - **Feedback en "Meine smarte Welt":** de tab *Instellingen* bevat "Feedback geven", "Wens voorstellen", de lijst van alle experimentele functies en de links naar YouTube, Facebook, Instagram, TikTok, GitHub, blog, ticketsysteem en "Steunen".
 - Meertalig (Duits, Engels, Nederlands) in installatie, entiteiten en kaart.
 
+## Nieuw in 1.3.0
+
+- **Maanden en jaren (experimenteel):** Het tabblad *Statistiek* toont opwek, verbruik, netafname, teruglevering en het laden en ontladen van de batterij per maand en per jaar.
+- **Vorig jaar:** Zijn er waarden van het vorige jaar, dan staan die ernaast met het verschil in procenten. Alleen dagen met waarden in beide jaren worden vergeleken, zonder vandaag.
+- De waarden komen uit de langetermijnstatistiek van Home Assistant en gaan zo ver terug als daar is vastgelegd.
+
 ## Nieuw in 1.2.0
 
 - **Zonnevoorspelling (experimenteel):** nieuwe tab *Voorspelling*. Is **Solcast** ([ha-solcast-solar](https://github.com/BJReplay/ha-solcast-solar)) of **Forecast.Solar** ([Home Assistant](https://www.home-assistant.io/integrations/forecast_solar)) ingesteld, dan toont de kaart de voorspelling voor vandaag en morgen als grafiek in halfuurstappen, met bereik 10–90 % (alleen Solcast), aangepaste voorspelling, tot nu toe opgewekt vermogen en een lijn voor "nu". Aanwijzen of aantikken toont de waarden per half uur.
@@ -221,6 +227,7 @@ De tab *Instellingen* (tandwiel) bevat: app-versie, verbinding (gevonden en uitg
 
 | Versie | Wijziging |
 |---|---|
+| **1.3.0** | Nieuw (experimenteel): maand- en jaarwaarden vergeleken met het vorige jaar in het tabblad *Statistiek*. |
 | **1.2.0** | Nieuw (experimenteel): tab *Voorspelling* met Solcast en Forecast.Solar als grafiek, per string en totaal; dagvergelijking en geleerde aanpassing voor de volgende dag; nauwkeurigheid; bron te kiezen in Instellingen; voorspellingssensoren. Opgelost: pagina sprong omhoog; tab *Instellingen* kon ontbreken. Verbeterd: kaarten verbinden zich opnieuw na herladen van de integratie. |
 | **1.1.0** | Experimentele functies altijd aan en gemarkeerd (schakelaars `experimental_enabled`, `exp_*`, `show_experimental` vervallen); badge met groen vinkje en rood kruis op elke plek en in de kopbalk van de zijbalkpagina, verborgen na feedback; tab *Instellingen* met "Weergave" en "Feedback en wensen" (lijst van alle experimentele functies, "Meine smarte Welt"); abonneer- en steuntip in installatie, opties en README. |
 | **1.0.0b2** | Nieuw pictogram voor integratie (`brand/`), kaart en zijbalkpagina. Geen functiewijziging. |
@@ -233,7 +240,7 @@ De `.py`-, `.js`- en `.yaml`-bestanden dragen in regel 1 hun SHA-256-controlesom
 | Datei | SHA-256 |
 |---|---|
 | `hacs.json` | `d448c6dd7a98d8741a9fdcf500def761d4824c3b18c4a269246616f0c4f27a79` |
-| `custom_components/kostal_manager/manifest.json` | `db2b605adfb2fb0b56c9a621dcc391c4748a74d6f67c33b42d800bc1d02c4f62` |
+| `custom_components/kostal_manager/manifest.json` | `22573c855528f5c33aec27b80f649b9912bed54e0b5c31bfd10e5da7e752db5b` |
 | `custom_components/kostal_manager/strings.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
 | `custom_components/kostal_manager/icons.json` | `ec9720e4d2be322a2f1a8cd5485d2360bc97dce15ef0f896686b679507b9427e` |
 | `custom_components/kostal_manager/translations/de.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
