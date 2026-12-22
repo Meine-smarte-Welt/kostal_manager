@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 67dd7706fb625227c8a8b6121bb2e230a75c6261097f3b5dd1df441ec5f432f5
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 8f2d896c552c7265efca98dd3a6262db9bfaecbd0a49e467b58e78b95d5103bc
 """Zentrale Datenhaltung: Zuordnung, Zustände, abgeleitete Werte, KSEM."""
 from __future__ import annotations
 
@@ -346,6 +346,7 @@ class Manager:
                 ("home", "home_consumption_total"),
                 ("grid_in", "home_consumption_from_grid_total"),
                 ("grid_out", "energy_to_grid_total"),
+                ("home_pv", "home_consumption_from_pv_total"),
                 ("bat_charge_pv", "battery_charge_from_pv_total"),
                 ("bat_charge_grid", "battery_charge_from_grid_total"),
                 ("bat_discharge", "battery_discharge_total"),

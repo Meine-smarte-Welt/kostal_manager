@@ -34,6 +34,13 @@ Deze Nederlandse README is een volledige vertaling van de Duitse (niet gecontrol
 - **Feedback en "Meine smarte Welt":** de tab *Instellingen* bevat "Feedback geven", "Wens voorstellen", de lijst van alle experimentele functies en de links naar YouTube, Facebook, Instagram, TikTok, GitHub, blog, ticketsysteem en "Steunen".
 - Meertalig (Duits, Engels, Nederlands) in installatie, entiteiten en kaart.
 
+## Nieuw in 1.3.1
+
+- **Opgelost:** In de grafiek *Stroom* toonde de zonnebalk de totale opwek, terwijl het laden van de batterij ook eronder stond. Nu toont hij alleen de direct in huis gebruikte zonnestroom; de tooltip toont de opwek.
+- **Opgelost:** De aslabels van de prognosegrafiek waren verkeerd afgerond.
+- **Opgelost:** De lijn in de energiestroom liep door het label "Zon".
+- **Verbeterd:** Teruglevering en batterij laden hebben lichte punten in de legenda, zoals de balken.
+
 ## Nieuw in 1.3.0
 
 - **Maanden en jaren (experimenteel):** Het tabblad *Statistiek* toont opwek, verbruik, netafname, teruglevering en het laden en ontladen van de batterij per maand en per jaar.
@@ -227,6 +234,7 @@ De tab *Instellingen* (tandwiel) bevat: app-versie, verbinding (gevonden en uitg
 
 | Versie | Wijziging |
 |---|---|
+| **1.3.1** | Opgelost: stroomgrafiek toonde het laden dubbel; aslabels en lijn in de energiestroom. |
 | **1.3.0** | Nieuw (experimenteel): maand- en jaarwaarden vergeleken met het vorige jaar in het tabblad *Statistiek*. |
 | **1.2.0** | Nieuw (experimenteel): tab *Voorspelling* met Solcast en Forecast.Solar als grafiek, per string en totaal; dagvergelijking en geleerde aanpassing voor de volgende dag; nauwkeurigheid; bron te kiezen in Instellingen; voorspellingssensoren. Opgelost: pagina sprong omhoog; tab *Instellingen* kon ontbreken. Verbeterd: kaarten verbinden zich opnieuw na herladen van de integratie. |
 | **1.1.0** | Experimentele functies altijd aan en gemarkeerd (schakelaars `experimental_enabled`, `exp_*`, `show_experimental` vervallen); badge met groen vinkje en rood kruis op elke plek en in de kopbalk van de zijbalkpagina, verborgen na feedback; tab *Instellingen* met "Weergave" en "Feedback en wensen" (lijst van alle experimentele functies, "Meine smarte Welt"); abonneer- en steuntip in installatie, opties en README. |
@@ -240,7 +248,7 @@ De `.py`-, `.js`- en `.yaml`-bestanden dragen in regel 1 hun SHA-256-controlesom
 | Datei | SHA-256 |
 |---|---|
 | `hacs.json` | `d448c6dd7a98d8741a9fdcf500def761d4824c3b18c4a269246616f0c4f27a79` |
-| `custom_components/kostal_manager/manifest.json` | `22573c855528f5c33aec27b80f649b9912bed54e0b5c31bfd10e5da7e752db5b` |
+| `custom_components/kostal_manager/manifest.json` | `23c643c4d636a3407032d3bcac81f855c1f303672acd3d10b6b8d24d07ffc8ab` |
 | `custom_components/kostal_manager/strings.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
 | `custom_components/kostal_manager/icons.json` | `ec9720e4d2be322a2f1a8cd5485d2360bc97dce15ef0f896686b679507b9427e` |
 | `custom_components/kostal_manager/translations/de.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |

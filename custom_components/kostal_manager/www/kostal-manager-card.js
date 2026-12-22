@@ -1,6 +1,6 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2107287683d6f71a21040a3fa4a06a529be1c3a83123da604b60cbb17bec2dd8
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): a31ae258dce68ccfbebbfd18794448f5eb23432ea652c772c151271e4af2de3a
 /* Kostal Manager Card – Meine smarte Welt */
-const CARD_VERSION = "1.3.0";
+const CARD_VERSION = "1.3.1";
 /* Symbol wird wie die Karte aus dem Ordner /kostal_manager_files/ ausgeliefert (const.py: URL_BASE) */
 const ICON_URL = "/kostal_manager_files/kostal-manager-icon.png";
 const CARD_TAG = "kostal-manager-card";
@@ -200,7 +200,7 @@ const I18N = {
     fc_lowratio: "Schwelle „wenig Ertrag morgen“ (% der letzten Tage)", fc_lowratio_hint: "Liegt die angepasste Prognose für morgen darunter, erscheint der Hinweis zur Batterie und der Sensor „Prognose morgen (Bewertung)“ steht auf „wenig“. Es wird nichts automatisch verstellt.",
     fc_pow: "Leistung", fc_cumul: "Summe (kWh)", fc_lim: "Abgeregelt (nicht gewertet)", fc_lim_info: "Abregelung erkannt", fc_lim_days: "{n} Tage mit nicht gewerteten Fenstern", fc_lim_none: "keine erkannt",
     fc_week_title: "Prognose gegen Erzeugung (7 Tage)", fc_week_dev: "Abweichung", fc_week_none: "Noch keine abgeschlossenen Tage.",
-    ch_energy: "Strom", ch_power: "Leistungsprofil", ch_today: "Heute", ch_prev: "Vorheriger Tag", ch_next: "Nächster Tag", ch_total: "Verbrauch",
+    ch_energy: "Strom", ch_power: "Leistungsprofil", ch_today: "Heute", ch_prev: "Vorheriger Tag", ch_next: "Nächster Tag", ch_total: "Verbrauch", ch_pv_total: "Solar erzeugt",
     ch_loading: "Verlauf wird geladen …", ch_error: "Der Verlauf konnte nicht geladen werden.", ch_none: "Für dieses Diagramm fehlen Sensoren mit Langzeitstatistik. Aktiviere die Kostal-Sensoren (Einstellungen).", ch_empty: "Für diesen Tag liegen keine Werte vor.",
     ch_grid_in: "Netzbezug", ch_grid_out: "Einspeisung", ch_bat_chg: "Batterie laden", ch_bat_dis: "Batterie entladen", ch_home: "Haus", ch_grid: "Netz", ch_battery: "Batterie",
     ch_power_hint: "Mittelwert je 5 Minuten. Netz: positiv = Bezug, negativ = Einspeisung. Batterie: positiv = Entladen, negativ = Laden.",
@@ -269,7 +269,7 @@ const I18N = {
     fc_lowratio: "Threshold \u201clittle yield tomorrow\u201d (% of recent days)", fc_lowratio_hint: "If the adjusted forecast for tomorrow is below this, the battery hint appears and the sensor \u201cForecast tomorrow (rating)\u201d reads \u201clow\u201d. Nothing is changed automatically.",
     fc_pow: "Power", fc_cumul: "Total (kWh)", fc_lim: "Curtailed (not used)", fc_lim_info: "Curtailment detected", fc_lim_days: "{n} days with excluded slots", fc_lim_none: "none detected",
     fc_week_title: "Forecast vs generation (7 days)", fc_week_dev: "Deviation", fc_week_none: "No completed days yet.",
-    ch_energy: "Electricity", ch_power: "Power profile", ch_today: "Today", ch_prev: "Previous day", ch_next: "Next day", ch_total: "Consumption",
+    ch_energy: "Electricity", ch_power: "Power profile", ch_today: "Today", ch_prev: "Previous day", ch_next: "Next day", ch_total: "Consumption", ch_pv_total: "Solar generated",
     ch_loading: "Loading history …", ch_error: "The history could not be loaded.", ch_none: "This chart needs sensors with long-term statistics. Enable the Kostal sensors (Settings).", ch_empty: "No values for this day.",
     ch_grid_in: "Grid import", ch_grid_out: "Feed-in", ch_bat_chg: "Battery charge", ch_bat_dis: "Battery discharge", ch_home: "Home", ch_grid: "Grid", ch_battery: "Battery",
     ch_power_hint: "Mean per 5 minutes. Grid: positive = import, negative = feed-in. Battery: positive = discharging, negative = charging.",
@@ -338,7 +338,7 @@ const I18N = {
     fc_lowratio: "Drempel \u201cweinig opbrengst morgen\u201d (% van recente dagen)", fc_lowratio_hint: "Ligt de aangepaste voorspelling voor morgen hieronder, dan verschijnt de batterijtip en staat de sensor \u201cVoorspelling morgen (beoordeling)\u201d op \u201claag\u201d. Er wordt niets automatisch aangepast.",
     fc_pow: "Vermogen", fc_cumul: "Totaal (kWh)", fc_lim: "Afgeregeld (niet gebruikt)", fc_lim_info: "Afregeling herkend", fc_lim_days: "{n} dagen met uitgesloten tijdvakken", fc_lim_none: "niet herkend",
     fc_week_title: "Voorspelling tegenover opbrengst (7 dagen)", fc_week_dev: "Afwijking", fc_week_none: "Nog geen afgesloten dagen.",
-    ch_energy: "Stroom", ch_power: "Vermogensprofiel", ch_today: "Vandaag", ch_prev: "Vorige dag", ch_next: "Volgende dag", ch_total: "Verbruik",
+    ch_energy: "Stroom", ch_power: "Vermogensprofiel", ch_today: "Vandaag", ch_prev: "Vorige dag", ch_next: "Volgende dag", ch_total: "Verbruik", ch_pv_total: "Zon opgewekt",
     ch_loading: "Verloop wordt geladen …", ch_error: "Het verloop kon niet worden geladen.", ch_none: "Voor dit diagram ontbreken sensoren met langetermijnstatistieken. Schakel de Kostal-sensoren in (Instellingen).", ch_empty: "Geen waarden voor deze dag.",
     ch_grid_in: "Afname", ch_grid_out: "Teruglevering", ch_bat_chg: "Batterij laden", ch_bat_dis: "Batterij ontladen", ch_home: "Huis", ch_grid: "Net", ch_battery: "Batterij",
     ch_power_hint: "Gemiddelde per 5 minuten. Net: positief = afname, negatief = teruglevering. Batterij: positief = ontladen, negatief = laden.",
@@ -733,7 +733,7 @@ ha-card { padding:12px; overflow:hidden; }
 .chnav .grow { text-align:center; font-weight:500; }
 .chlegend { margin-top:6px; }
 .chk { border:1px solid var(--divider-color); background:none; color:var(--primary-text-color); border-radius:14px; padding:2px 10px; font:inherit; font-size:.85em; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
-.chk::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--c); }
+.chk::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--c); opacity:var(--a, 1); }
 .chk.off { opacity:.45; text-decoration:line-through; }
 .msw-slot { display:inline-flex; align-items:center; }
 .msw-slot:empty, .msw-slot[hidden] { display:none; }
@@ -747,7 +747,7 @@ ha-card { padding:12px; overflow:hidden; }
 .node .circle { width:64px; height:64px; border-radius:50%; border:3px solid var(--c, var(--divider-color)); display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--card-background-color, #fff); }
 .node ha-icon { --mdc-icon-size:22px; color:var(--c, var(--secondary-text-color)); }
 .node .val { font-weight:600; font-size:.85em; line-height:1.1; }
-.node .sub { font-size:.75em; color:var(--secondary-text-color); white-space:nowrap; }
+.node .sub { font-size:.75em; color:var(--secondary-text-color); white-space:nowrap; background:var(--card-background-color, #fff); padding:0 6px; }
 .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; margin:8px 0; }
 .tile { border:1px solid var(--divider-color); border-radius:var(--plm-radius); padding:8px 10px; }
 .tile .k { color:var(--secondary-text-color); font-size:.8em; }
@@ -1315,8 +1315,25 @@ class PlenticoreManagerCard extends HTMLElement {
     for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v / step) * step);
     return { lo, hi, ticks, step };
   }
+  _tickDec(step) {
+    let d = 0;
+    while (d < 3 && Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) > 1e-6) d++;
+    return d;
+  }
+  /* Solar im Stromdiagramm: nur der direkt im Haus verbrauchte Anteil (wie im Energie-Dashboard).
+     Ladung der Batterie und Einspeisung stehen schon unter der Nulllinie. */
+  _chDirect(e) {
+    if (!e.home_pv && !e.solar) return null;
+    const out = e.ksem_out || e.grid_out;
+    const num0 = (a, i) => (a && a[i]) || 0;
+    return Array.from({ length: 24 }, (_, i) => {
+      if (e.home_pv && e.home_pv[i] !== null) return e.home_pv[i];
+      if (!e.solar || e.solar[i] === null) return null;
+      return Math.max(0, e.solar[i] - num0(e.bat_charge_pv, i) - num0(out, i));
+    });
+  }
   _chToggle(prefix, defs) {
-    return `<div class="legend chlegend">${defs.map((d) => `<button class="chk ${this._chHide.has(prefix + d.k) ? "off" : ""}" data-chk="${prefix}${d.k}" style="--c:${d.c}">${esc(d.label)}</button>`).join("")}</div>`;
+    return `<div class="legend chlegend">${defs.map((d) => `<button class="chk ${this._chHide.has(prefix + d.k) ? "off" : ""}" data-chk="${prefix}${d.k}" style="--c:${d.c};--a:${d.alpha || 1}">${esc(d.label)}</button>`).join("")}</div>`;
   }
   _energyChart() {
     const title = (chip) => `<div class="section-title"><ha-icon icon="mdi:chart-bar-stacked"></ha-icon><span class="grow">${esc(this._t("ch_energy"))}</span>${this._mswSlot("energy_chart")}${chip || ""}</div>`;
@@ -1327,11 +1344,11 @@ class PlenticoreManagerCard extends HTMLElement {
     const e = st.data.energy;
     const add = (...arrs) => { const a = arrs.filter(Boolean); if (!a.length) return null; return Array.from({ length: 24 }, (_, i) => (a.some((x) => x[i] !== null) ? a.reduce((t, x) => t + (x[i] || 0), 0) : null)); };
     const defs = [
-      { k: "solar", arr: e.solar, c: this._col("solar"), sign: 1, label: this._t("solar") },
+      { k: "solar", arr: this._chDirect(e), c: this._col("solar"), sign: 1, label: this._t("solar") },
       { k: "grid_in", arr: e.ksem_in || add(e.grid_in, e.bat_charge_grid), c: this._col("grid"), sign: 1, label: this._t("ch_grid_in") },
       { k: "bat_dis", arr: e.bat_discharge, c: this._col("battery"), sign: 1, label: this._t("ch_bat_dis") },
-      { k: "grid_out", arr: e.ksem_out || e.grid_out, c: this._col("grid"), sign: -1, label: this._t("ch_grid_out"), alpha: 0.5 },
-      { k: "bat_chg", arr: add(e.bat_charge_pv, e.bat_charge_grid), c: this._col("battery"), sign: -1, label: this._t("ch_bat_chg"), alpha: 0.5 },
+      { k: "grid_out", arr: e.ksem_out || e.grid_out, c: this._col("grid"), sign: -1, label: this._t("ch_grid_out"), alpha: 0.45 },
+      { k: "bat_chg", arr: add(e.bat_charge_pv, e.bat_charge_grid), c: this._col("battery"), sign: -1, label: this._t("ch_bat_chg"), alpha: 0.45 },
     ].filter((d) => d.arr);
     const home = e.home ? e.home.reduce((a, v) => a + (v || 0), 0) : null;
     const chip = home !== null ? `<span class="pill" title="${esc(this._t("ch_total"))}">${esc(this._fmt(home, "kWh"))}</span>` : "";
@@ -1343,7 +1360,7 @@ class PlenticoreManagerCard extends HTMLElement {
     const tk = this._niceTicks(-Math.max(0, ...neg), Math.max(0.5, ...pos));
     const y = (v) => T + (1 - (v - tk.lo) / (tk.hi - tk.lo)) * (H - T - B);
     const bw = (W - L - R) / 24;
-    const dec = tk.step < 0.1 ? 2 : tk.step < 1 ? 1 : 0;
+    const dec = this._tickDec(tk.step);
     const grid = tk.ticks.map((v) => `<line class="gl${Math.abs(v) < 1e-9 ? " zero" : ""}" x1="${L}" y1="${y(v).toFixed(1)}" x2="${W - R}" y2="${y(v).toFixed(1)}"/><text class="ax" x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${esc(this._n(v, dec))}</text>`).join("")
       + Array.from({ length: 24 }, (_, h) => (h % 4 === 0 ? `<text class="ax" x="${(L + h * bw).toFixed(1)}" y="${H - 8}" text-anchor="middle">${h}:00</text>` : "")).join("");
     const bars = [];
@@ -1380,7 +1397,7 @@ class PlenticoreManagerCard extends HTMLElement {
     const tk = this._niceTicks(Math.min(0, ...(vals.length ? vals : [0])) / 1000, Math.max(0.5, ...(vals.length ? vals : [0])) / 1000);
     const y = (w) => T + (1 - (w / 1000 - tk.lo) / (tk.hi - tk.lo)) * (H - T - B);
     const x = (i) => L + (i / 288) * (W - L - R);
-    const dec = tk.step < 0.1 ? 2 : tk.step < 1 ? 1 : 0;
+    const dec = this._tickDec(tk.step);
     const grid = tk.ticks.map((v) => `<line class="gl${Math.abs(v) < 1e-9 ? " zero" : ""}" x1="${L}" y1="${y(v * 1000).toFixed(1)}" x2="${W - R}" y2="${y(v * 1000).toFixed(1)}"/><text class="ax" x="${L - 4}" y="${(y(v * 1000) + 3).toFixed(1)}" text-anchor="end">${esc(this._n(v, dec))}</text>`).join("")
       + Array.from({ length: 6 }, (_, k) => `<text class="ax" x="${x(k * 48).toFixed(1)}" y="${H - 8}" text-anchor="middle">${k * 4}:00</text>`).join("");
     const paths = vis.map((d) => {
@@ -1431,7 +1448,8 @@ class PlenticoreManagerCard extends HTMLElement {
       xx = L + (i + 0.5) * bw;
       const e = data.energy;
       const sum = (...a) => { const v = a.filter(Boolean).map((x) => x[i]).filter((x) => x !== null && x !== undefined); return v.length ? v.reduce((t, x) => t + x, 0) : null; };
-      const items = [[this._t("solar"), e.solar && e.solar[i]], [this._t("ch_grid_in"), e.ksem_in ? e.ksem_in[i] : sum(e.grid_in, e.bat_charge_grid)], [this._t("ch_bat_dis"), e.bat_discharge && e.bat_discharge[i]], [this._t("ch_grid_out"), e.ksem_out ? e.ksem_out[i] : e.grid_out && e.grid_out[i]], [this._t("ch_bat_chg"), sum(e.bat_charge_pv, e.bat_charge_grid)], [this._t("ch_total"), e.home && e.home[i]]];
+      const direct = this._chDirect(e);
+      const items = [[this._t("solar"), direct && direct[i]], [this._t("ch_grid_in"), e.ksem_in ? e.ksem_in[i] : sum(e.grid_in, e.bat_charge_grid)], [this._t("ch_bat_dis"), e.bat_discharge && e.bat_discharge[i]], [this._t("ch_grid_out"), e.ksem_out ? e.ksem_out[i] : e.grid_out && e.grid_out[i]], [this._t("ch_bat_chg"), sum(e.bat_charge_pv, e.bat_charge_grid)], [this._t("ch_total"), e.home && e.home[i]], [this._t("ch_pv_total"), e.solar && e.solar[i]]];
       rows = [`<b>${String(i).padStart(2, "0")}:00–${String(i + 1).padStart(2, "0")}:00</b>`, ...items.filter((x) => x[1] !== null && x[1] !== undefined).map((x) => `${esc(x[0])}: ${esc(this._fmt(x[1], "kWh"))}`)];
     } else {
       xx = L + (i / (n - 1)) * (W - L - R);
@@ -1608,7 +1626,7 @@ class PlenticoreManagerCard extends HTMLElement {
     const grid = [];
     for (let k = 0; k <= 4; k++) {
       const v = (nice / 4) * k, yy = y(v);
-      grid.push(`<line class="gl" x1="${L}" y1="${yy.toFixed(1)}" x2="${W - R}" y2="${yy.toFixed(1)}"/><text class="ax" x="${L - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${esc(this._n(v, nice / 4 < 1 ? (nice / 4 < 0.1 ? 2 : 1) : 0))}</text>`);
+      grid.push(`<line class="gl" x1="${L}" y1="${yy.toFixed(1)}" x2="${W - R}" y2="${yy.toFixed(1)}"/><text class="ax" x="${L - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${esc(this._n(v, this._tickDec(nice / 4)))}</text>`);
     }
     for (let i = 0; i < n; i++) {
       const slot = lo + i;

@@ -34,6 +34,13 @@ This English README is a full translation of the German one (not checked by nati
 - **Feedback and "Meine smarte Welt":** the *Settings* tab contains "Give feedback", "Request a feature", the list of all experimental features and the links to YouTube, Facebook, Instagram, TikTok, GitHub, blog, ticket system and "Support".
 - Multilingual (German, English, Dutch) in setup, entities and card.
 
+## New in 1.3.1
+
+- **Fixed:** In the *Electricity* chart the solar bar showed the total generation while battery charging was also drawn below. It now shows only solar power used directly in the house; the tooltip lists the generation.
+- **Fixed:** Axis labels of the forecast chart were rounded wrongly (e.g. "1" instead of "1.25").
+- **Fixed:** The energy flow line ran through the "Solar" label.
+- **Improved:** Feed-in and battery charge have light legend dots, matching the bars.
+
 ## New in 1.3.0
 
 - **Months and years (experimental):** The *Statistics* tab shows generation, consumption, grid import, feed-in and battery charge and discharge per month and per year.
@@ -227,6 +234,7 @@ The *Settings* tab (gear) contains: app version, connection (found and disabled 
 
 | Version | Change |
 |---|---|
+| **1.3.1** | Fixed: electricity chart showed battery charging twice; axis labels and energy flow line. |
 | **1.3.0** | New (experimental): monthly and yearly values compared with the previous year in the *Statistics* tab. |
 | **1.2.0** | New (experimental): *Forecast* tab with Solcast and Forecast.Solar as a graph, per string and in total; daily comparison and learned adjustment for the next day; accuracy; source selectable in Settings; forecast sensors. Fixed: page jumped to the top; *Settings* tab could be missing. Improved: cards reconnect after the integration reloads. |
 | **1.1.0** | Experimental features always active and marked (switches `experimental_enabled`, `exp_*`, `show_experimental` removed); badge with green check mark and red cross at every place of use and in the header bar of the sidebar page, hidden after feedback; *Settings* tab with "Display" and "Feedback and requests" (list of all experimental features, "Meine smarte Welt"); subscribe and support note in setup, options and README. |
@@ -240,7 +248,7 @@ The `.py`, `.js` and `.yaml` files carry their SHA-256 checksum in line 1 (conte
 | Datei | SHA-256 |
 |---|---|
 | `hacs.json` | `d448c6dd7a98d8741a9fdcf500def761d4824c3b18c4a269246616f0c4f27a79` |
-| `custom_components/kostal_manager/manifest.json` | `22573c855528f5c33aec27b80f649b9912bed54e0b5c31bfd10e5da7e752db5b` |
+| `custom_components/kostal_manager/manifest.json` | `23c643c4d636a3407032d3bcac81f855c1f303672acd3d10b6b8d24d07ffc8ab` |
 | `custom_components/kostal_manager/strings.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
 | `custom_components/kostal_manager/icons.json` | `ec9720e4d2be322a2f1a8cd5485d2360bc97dce15ef0f896686b679507b9427e` |
 | `custom_components/kostal_manager/translations/de.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |

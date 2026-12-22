@@ -1,9 +1,9 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 3a325df92d68b95aa883de5e202ad0207313600b3ce5d3620eb44a218a9e6531
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): bb7f86a6e1092176003076d580e2b50f6cb0dc19f6c189bc997342355a9510ed
 """Konstanten für den Kostal Manager."""
 from __future__ import annotations
 
 DOMAIN = "kostal_manager"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 GITHUB_REPO = "Meine-smarte-Welt/kostal_manager"
 KOSTAL_DOMAIN = "kostal_plenticore"
 CARD_FILE = "kostal-manager-card.js"
