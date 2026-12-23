@@ -212,6 +212,12 @@
       "forecast_3_factor": {
         "name": "String 3 correctiefactor"
       },
+      "forecast_sum_hour_diff": {
+        "name": "Afwijking van het huidige uur"
+      },
+      "forecast_sum_now_today": {
+        "name": "Zonnevoorspelling vandaag bijgestuurd"
+      },
       "forecast_sum_rest_today": {
         "name": "Zonnevoorspelling rest van vandaag"
       },

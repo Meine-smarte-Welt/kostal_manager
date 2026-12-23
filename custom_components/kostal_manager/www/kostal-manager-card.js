@@ -1,6 +1,6 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): a31ae258dce68ccfbebbfd18794448f5eb23432ea652c772c151271e4af2de3a
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 2dcd29abd3c13b732c733e50397288a2b14b6b4f062645de649da1ee67c79548
 /* Kostal Manager Card – Meine smarte Welt */
-const CARD_VERSION = "1.3.1";
+const CARD_VERSION = "1.4.0";
 /* Symbol wird wie die Karte aus dem Ordner /kostal_manager_files/ ausgeliefert (const.py: URL_BASE) */
 const ICON_URL = "/kostal_manager_files/kostal-manager-icon.png";
 const CARD_TAG = "kostal-manager-card";
@@ -47,6 +47,9 @@ const EXPERIMENTAL = [
   { key: "forecast_curtailment", since: "1.2.0", icon: "mdi:speedometer-slow",
     gruppe: { de: "Prognose", en: "Forecast", nl: "Voorspelling" },
     label: { de: "Erkennung von Abregelung (abgeregelte Zeitfenster zählen nicht beim Lernen)", en: "Curtailment detection (curtailed time slots are not used for learning)", nl: "Herkenning van afregeling (afgeregelde tijdvakken tellen niet mee bij het leren)" } },
+  { key: "forecast_intraday", since: "1.4.0", icon: "mdi:clock-fast",
+    gruppe: { de: "Prognose", en: "Forecast", nl: "Voorspelling" },
+    label: { de: "Nachführung der Prognose aus der Abweichung der aktuellen Stunde", en: "Forecast correction from the deviation of the current hour", nl: "Bijsturen van de voorspelling met de afwijking van het huidige uur" } },
   { key: "forecast_week", since: "1.2.0", icon: "mdi:calendar-week",
     gruppe: { de: "Statistik", en: "Statistics", nl: "Statistiek" },
     label: { de: "Prognose gegen Erzeugung als Wochenansicht", en: "Forecast vs generation as a weekly view", nl: "Voorspelling tegenover opbrengst als weekoverzicht" } },
@@ -77,6 +80,7 @@ const COLOR_CONFIG_KEYS = {
   home: { cssVar: "--plm-color-home", fallback: "#039be5" },
   forecast: { cssVar: "--plm-color-forecast", fallback: "#8d99a6" },
   forecast_adj: { cssVar: "--plm-color-forecast-adj", fallback: "#00acc1" },
+  forecast_live: { cssVar: "--plm-color-forecast-live", fallback: "#8e24aa" },
 };
 /* ---------- Monats- und Jahreswerte: reine Rechenfunktionen ---------- */
 const YC_METRICS = ["solar", "home", "grid_in", "grid_out", "bat_chg", "bat_dis"];
@@ -177,6 +181,7 @@ const I18N = {
     events: "Ereignisse", events_none: "Keine Ereignisse seit dem Laden.", close: "Schließen", read_only: "Nur Lesen",
     admin_only: "Nur Administratoren können das ändern.",
     tab_forecast: "Prognose",
+    fc_live: "Nachgeführt", fc_live_rest: "noch {kwh} erwartet", fc_t_live: "Heute nachgeführt", fc_t_diff: "Differenz {from}–{to}", fc_diff_sub: "{act} erzeugt, {exp} erwartet", fc_live_none: "Keine Nachführung: für die aktuelle Stunde fehlen Werte oder die Prognose ist zu klein.",
     fc_title: "Solarprognose", fc_today: "Heute", fc_tomorrow: "Morgen", fc_sum: "Summe", fc_string: "String {n}",
     fc_raw: "Prognose", fc_adj: "Angepasst", fc_act: "Erzeugt", fc_band: "Spanne 10–90 %", fc_now: "Jetzt",
     fc_t_raw: "Prognose roh", fc_t_adj: "Angepasst (gelernt)", fc_t_act: "Bisher erzeugt", fc_t_rest: "Rest erwartet", fc_t_peak: "Spitze",
@@ -246,6 +251,7 @@ const I18N = {
     events: "Events", events_none: "No events since loading.", close: "Close", read_only: "Read only",
     admin_only: "Only administrators can change this.",
     tab_forecast: "Forecast",
+    fc_live: "Updated", fc_live_rest: "{kwh} still expected", fc_t_live: "Today, updated", fc_t_diff: "Difference {from}–{to}", fc_diff_sub: "{act} generated, {exp} expected", fc_live_none: "No update: values for the current hour are missing or the forecast is too small.",
     fc_title: "Solar forecast", fc_today: "Today", fc_tomorrow: "Tomorrow", fc_sum: "Total", fc_string: "String {n}",
     fc_raw: "Forecast", fc_adj: "Adjusted", fc_act: "Generated", fc_band: "Range 10–90 %", fc_now: "Now",
     fc_t_raw: "Raw forecast", fc_t_adj: "Adjusted (learned)", fc_t_act: "Generated so far", fc_t_rest: "Remaining", fc_t_peak: "Peak",
@@ -315,6 +321,7 @@ const I18N = {
     events: "Gebeurtenissen", events_none: "Geen gebeurtenissen sinds laden.", close: "Sluiten", read_only: "Alleen lezen",
     admin_only: "Alleen beheerders kunnen dit wijzigen.",
     tab_forecast: "Voorspelling",
+    fc_live: "Bijgestuurd", fc_live_rest: "nog {kwh} verwacht", fc_t_live: "Vandaag bijgestuurd", fc_t_diff: "Verschil {from}–{to}", fc_diff_sub: "{act} opgewekt, {exp} verwacht", fc_live_none: "Niet bijgestuurd: waarden voor het huidige uur ontbreken of de voorspelling is te klein.",
     fc_title: "Zonnevoorspelling", fc_today: "Vandaag", fc_tomorrow: "Morgen", fc_sum: "Totaal", fc_string: "String {n}",
     fc_raw: "Voorspelling", fc_adj: "Aangepast", fc_act: "Opgewekt", fc_band: "Bereik 10–90 %", fc_now: "Nu",
     fc_t_raw: "Voorspelling ruw", fc_t_adj: "Aangepast (geleerd)", fc_t_act: "Tot nu opgewekt", fc_t_rest: "Nog verwacht", fc_t_peak: "Piek",
@@ -704,6 +711,8 @@ ha-card { padding:12px; overflow:hidden; }
 .fcsvg .band { fill:var(--plm-color-forecast, #8d99a6); opacity:.22; }
 .fcsvg .fcline { fill:none; stroke:var(--plm-color-forecast, #8d99a6); stroke-width:2; }
 .fcsvg .adjline { fill:none; stroke:var(--plm-color-forecast-adj, #00acc1); stroke-width:2.2; stroke-dasharray:6 3; }
+.fcsvg .liveline { fill:none; stroke:var(--plm-color-forecast-live, #8e24aa); stroke-width:2.6; }
+.tile .fcsub { font-weight:400; }
 .fcsvg .actarea { fill:var(--plm-color-solar, #f5a623); opacity:.28; }
 .fcsvg .actline { fill:none; stroke:var(--plm-color-solar, #f5a623); stroke-width:2; }
 .fcsvg .nowl { stroke:var(--primary-text-color); stroke-width:1; stroke-dasharray:2 3; opacity:.6; }
@@ -713,6 +722,7 @@ ha-card { padding:12px; overflow:hidden; }
 .fclegend span.bandkey::before { border-radius:2px; opacity:.35; background:var(--plm-color-forecast, #8d99a6); }
 .fclegend span:nth-child(1) { --c:var(--plm-color-forecast, #8d99a6); }
 .fclegend span:nth-child(2) { --c:var(--plm-color-forecast-adj, #00acc1); }
+.fclegend span.livekey { --c:var(--plm-color-forecast-live, #8e24aa) !important; }
 .fchist { display:grid; grid-template-columns:repeat(auto-fit,minmax(36px,1fr)); gap:6px; height:110px; margin-bottom:4px; }
 .fchcol { display:flex; flex-direction:column; min-width:0; }
 .fchbars { flex:1; display:flex; align-items:flex-end; gap:2px; }
@@ -1598,9 +1608,19 @@ class PlenticoreManagerCard extends HTMLElement {
       tiles.push(this._tile(this._t("fc_t_adj"), esc(this._fmt(dd.adj_kwh, "kWh")), this._fcColor("adj")));
       if (day === "today" && dd.act_kwh !== undefined) tiles.push(this._tile(this._t("fc_t_act"), esc(this._fmt(dd.act_kwh, "kWh")), this._col("solar")));
       if (day === "today" && dd.remaining_kwh !== undefined) tiles.push(this._tile(this._t("fc_t_rest"), esc(this._fmt(dd.remaining_kwh, "kWh"))));
+      if (day === "today") {
+        const h = dd.hour;
+        if (h) {
+          const sign = h.diff_kwh > 0 ? "+" : "";
+          const hh = (v) => `${String(v).padStart(2, "0")}:00`;
+          tiles.push(this._tile(this._t("fc_t_diff", { from: hh(h.from), to: hh(h.from + 1) }), `${esc(sign + this._fmt(h.diff_kwh, "kWh"))} <span class="meta">${esc(sign + this._n(h.diff_pct, 0))} %</span><div class="meta fcsub">${esc(this._t("fc_diff_sub", { act: this._fmt(h.act_kwh, "kWh"), exp: this._fmt(h.exp_kwh, "kWh") }))}</div>`));
+          tiles.push(this._tile(this._t("fc_t_live"), `${esc(this._fmt(dd.live_kwh, "kWh"))} ${this._mswSlot("forecast_intraday")}<div class="meta fcsub">${esc(this._t("fc_live_rest", { kwh: this._fmt(dd.live_rest_kwh, "kWh") }))}</div>`, this._col("forecast_live")));
+        }
+      }
       const pk = dd.adj.reduce((m, v, i) => (v > m.v ? { v, i } : m), { v: 0, i: 0 });
       if (pk.v > 0) tiles.push(this._tile(this._t("fc_t_peak"), `${esc(this._fmt(pk.v * 1000, "W"))} <span class="meta">${esc(this._fcTime(d.slot_lo + pk.i))}</span>`));
       body += `<div class="tiles">${tiles.join("")}</div>`;
+      if (day === "today" && !dd.hour) body += `<div class="meta">${esc(this._t("fc_live_none"))} ${this._mswSlot("forecast_intraday")}</div>`;
     }
     const upd = d.updated ? new Date(d.updated).toLocaleTimeString(this._lang, { hour: "2-digit", minute: "2-digit" }) : "–";
     const src = `<div class="meta">${esc(this._t("fc_source"))}: ${esc(d.title || "–")} · ${esc(this._t("fc_updated"))}: ${esc(upd)}</div>`;
@@ -1615,8 +1635,8 @@ class PlenticoreManagerCard extends HTMLElement {
     const cum = !!this._fcCum;
     const cumf = (a) => { let t = 0; return a.map((v) => (v === null || v === undefined ? null : (t += v * 0.5))); };
     const dd0 = dd;
-    if (cum) dd = { ...dd, fc: cumf(dd.fc), adj: cumf(dd.adj), p10: dd.p10 ? cumf(dd.p10) : undefined, p90: dd.p90 ? cumf(dd.p90) : undefined, act: dd.act ? cumf(dd.act) : undefined };
-    const arrs = [dd.fc, dd.adj, dd.p90, dd.act].filter(Boolean);
+    if (cum) dd = { ...dd, fc: cumf(dd.fc), adj: cumf(dd.adj), p10: dd.p10 ? cumf(dd.p10) : undefined, p90: dd.p90 ? cumf(dd.p90) : undefined, act: dd.act ? cumf(dd.act) : undefined, live: dd.live_cum };
+    const arrs = [dd.fc, dd.adj, dd.p90, dd.act, dd.live].filter(Boolean);
     const mx = Math.max(0.1, ...arrs.map((a) => Math.max(...a.map((v) => (v === null ? 0 : v)))));
     const nice = (() => { const e = Math.pow(10, Math.floor(Math.log10(mx))); const f = mx / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; })();
     const x = (i) => L + (n <= 1 ? 0 : (i / (n - 1)) * (W - L - R));
@@ -1645,13 +1665,14 @@ class PlenticoreManagerCard extends HTMLElement {
     if (day === "today" && dd.act) layers.push(`<path class="actarea" d="${area(dd.act)}"/><path class="actline" d="${line(dd.act)}"/>`);
     layers.push(`<path class="fcline" d="${line(dd.fc)}"/>`);
     layers.push(`<path class="adjline" d="${line(dd.adj)}"/>`);
+    if (day === "today" && dd.live) layers.push(`<path class="liveline" d="${line(dd.live)}"/>`);
     if (day === "today" && d.now) {
       const hh = Number(d.now.slice(11, 13)), mm = Number(d.now.slice(14, 16));
       const sl = hh * 2 + mm / 30 - lo;
       if (sl >= 0 && sl <= n - 1) layers.push(`<line class="nowl" x1="${x(sl).toFixed(1)}" y1="${T}" x2="${x(sl).toFixed(1)}" y2="${H - B}"/>`);
     }
     const hov = `<line class="hovl" data-fchl x1="0" y1="${T}" x2="0" y2="${H - B}" style="display:none"/>`;
-    const legend = `<div class="legend fclegend"><span style="--c:${this._fcColor("raw")}">${esc(this._t("fc_raw"))}</span><span style="--c:${this._fcColor("adj")}">${esc(this._t("fc_adj"))}</span>${day === "today" && dd.act ? `<span style="--c:${this._col("solar")}">${esc(this._t("fc_act"))}</span>` : ""}${dd.p10 ? `<span class="bandkey">${esc(this._t("fc_band"))}</span>` : ""}${dd0.lim && dd0.lim.length ? `<span class="limkey">${esc(this._t("fc_lim"))}</span>` : ""}</div>`;
+    const legend = `<div class="legend fclegend"><span style="--c:${this._fcColor("raw")}">${esc(this._t("fc_raw"))}</span><span style="--c:${this._fcColor("adj")}">${esc(this._t("fc_adj"))}</span>${day === "today" && dd.live ? `<span class="livekey">${esc(this._t("fc_live"))}</span>` : ""}${day === "today" && dd.act ? `<span style="--c:${this._col("solar")}">${esc(this._t("fc_act"))}</span>` : ""}${dd.p10 ? `<span class="bandkey">${esc(this._t("fc_band"))}</span>` : ""}${dd0.lim && dd0.lim.length ? `<span class="limkey">${esc(this._t("fc_lim"))}</span>` : ""}</div>`;
     const unit = `<div class="meta fcunit">${cum ? "kWh" : "kW"}</div>`;
     return `<div class="card2 fcwrap">${unit}<div class="fcbox" data-fcbox data-cum="${cum ? 1 : 0}" data-lo="${lo}" data-n="${n}" data-l="${L}" data-r="${R}" data-w="${W}"><svg class="fcsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(this._t("fc_title"))}">${grid.join("")}${layers.join("")}${hov}</svg><div class="fctip" data-fctip hidden></div></div>${legend}</div>`;
   }
@@ -1716,9 +1737,10 @@ class PlenticoreManagerCard extends HTMLElement {
     hl.setAttribute("x1", xx); hl.setAttribute("x2", xx); hl.style.display = "";
     const cum = box.dataset.cum === "1";
     const cumf = (a) => { let t = 0; return a.map((v) => (v === null || v === undefined ? null : (t += v * 0.5))); };
-    const A = cum ? { fc: cumf(dd.fc), adj: cumf(dd.adj), p10: dd.p10 && cumf(dd.p10), p90: dd.p90 && cumf(dd.p90), act: dd.act && cumf(dd.act) } : dd;
+    const A = cum ? { fc: cumf(dd.fc), adj: cumf(dd.adj), p10: dd.p10 && cumf(dd.p10), p90: dd.p90 && cumf(dd.p90), act: dd.act && cumf(dd.act), live: dd.live_cum } : dd;
     const kw = (v) => (v === null || v === undefined ? "–" : cum ? this._fmt(v, "kWh") : this._fmt(v * 1000, "W"));
     const rows = [`<b>${esc(this._fcTime(lo + i))}</b>`, `${esc(this._t("fc_raw"))}: ${esc(kw(A.fc[i]))}`, `${esc(this._t("fc_adj"))}: ${esc(kw(A.adj[i]))}`];
+    if (A.live && A.live[i] !== null && A.live[i] !== undefined) rows.push(`${esc(this._t("fc_live"))}: ${esc(kw(A.live[i]))}`);
     if (A.p10) rows.push(`${esc(this._t("fc_band"))}: ${esc(kw(A.p10[i]))} – ${esc(kw(A.p90[i]))}`);
     if (A.act && A.act[i] !== null && A.act[i] !== undefined) rows.push(`${esc(this._t("fc_act"))}: ${esc(kw(A.act[i]))}`);
     if (dd.lim && dd.lim.includes(i)) rows.push(`<i>${esc(this._t("fc_lim"))}</i>`);
@@ -2120,7 +2142,7 @@ class PlenticoreManagerCardEditor extends HTMLElement {
   }
   _renderColors() {
     const host = this.shadowRoot.getElementById("colors");
-    const names = { tab_active: "Aktiver Tab", success: "Erfolg", warning: "Warnung", error: "Fehler", info: "Info", row_icon: "Zeilensymbole", live_banner: "Banner", solar: "Solar", battery: "Batterie", grid: "Netz", home: "Haus", forecast: "Prognose (roh)", forecast_adj: "Prognose (angepasst)" };
+    const names = { tab_active: "Aktiver Tab", success: "Erfolg", warning: "Warnung", error: "Fehler", info: "Info", row_icon: "Zeilensymbole", live_banner: "Banner", solar: "Solar", battery: "Batterie", grid: "Netz", home: "Haus", forecast: "Prognose (roh)", forecast_adj: "Prognose (angepasst)", forecast_live: "Prognose (nachgeführt)" };
     const open = host.querySelector("details") ? host.querySelector("details").open : false;
     const rows = Object.entries(names).map(([k, label]) => `<div class="crow"><span>${label}</span><input type="color" data-ck="color_${k}" value="${/^#[0-9a-f]{6}$/i.test(this._config[`color_${k}`] || "") ? this._config[`color_${k}`] : "#808080"}"><input type="text" data-ck="color_${k}" data-fk="c_${k}" value="${(this._config[`color_${k}`] || "").replace(/"/g, "")}" placeholder="Theme"></div>`).join("");
     host.innerHTML = `<details class="colors" ${open ? "open" : ""}><summary>Farben</summary>${rows}<button data-reset="1">Alle Farben zurücksetzen</button></details>`;

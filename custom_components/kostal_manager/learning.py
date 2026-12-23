@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): d5facd6b18b85530d12250a6925cacf448f61343cc8f2d80ddd4e6b385f907c2
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 0574501e66ce15bf05410a379bc2a56887274d7eb37dab0408f09751cce847d9
 """Lernen aus Prognose und tatsächlicher Erzeugung (reine Rechenlogik, ohne Home Assistant).
 
 Eine Reihe ist ein String (``"1"``, ``"2"``, ``"3"``) oder die Summe (``"sum"``). Für jede Reihe wird
@@ -294,3 +294,71 @@ def limited_slots(fc: list[float], act: list[float], evidence: list[int] | None 
                     out[k] = True
             i = j
     return out
+
+
+# --- Nachführung aus der aktuellen Stunde -----------------------------------
+NOW_MIN_MINUTES = 15      # davor zählt noch die abgelaufene Stunde
+NOW_FULL_MINUTES = 45     # ab so vielen Minuten der Stunde wirkt die Abweichung voll
+NOW_STRENGTH = 0.8        # Anteil der Abweichung, der höchstens übernommen wird
+NOW_HALF_LIFE = 2.0       # Stunden, nach denen sich die Wirkung halbiert
+NOW_CLAMP = (0.3, 1.7)    # Grenzen für Erzeugung geteilt durch Prognose
+NOW_MIN_KWH = 0.1         # kleinere Erwartung: zu unsicher (Dämmerung)
+
+
+@dataclass
+class Intraday:
+    hour: int                       # verglichene Stunde (0 bis 23)
+    minutes: int                    # davon verglichene Minuten
+    actual: float                   # erzeugt, kWh
+    expected: float                 # erwartet, kWh
+    slot: int                       # ab diesem Fenster wird nachgeführt
+    values: list[float | None]      # nachgeführte Prognose je Fenster (kWh), davor None
+    cum: list[float | None]         # Tageserzeugung bis zum Fensterende (kWh), davor None
+    remaining: float                # ab jetzt noch erwartet, kWh
+    total: float                    # erzeugt plus noch erwartet, kWh
+
+
+def intraday(adj: list[float], act_cum: list[float | None], minute_of_day: float,
+             limited: list[bool] | None = None) -> Intraday | None:
+    """Abweichung der aktuellen Stunde auf den Rest des Tages übertragen.
+
+    ``adj`` ist die angepasste Prognose je Fenster, ``act_cum`` der Tageszähler am Ende jedes Fensters (das
+    laufende Fenster: letzter Stand). Fehlen Werte, gibt es keine Nachführung. Die Wirkung nimmt mit dem
+    Abstand zur aktuellen Uhrzeit ab, weil eine einzelne Wolke nichts über den Abend sagt.
+    """
+    if len(adj) != SLOTS or len(act_cum) != SLOTS:
+        return None
+    cur = min(SLOTS - 1, int(minute_of_day // 30))
+    hour, elapsed = int(minute_of_day // 60), int(minute_of_day % 60)
+    if elapsed >= NOW_MIN_MINUTES:
+        end = cur
+        if act_cum[end] is None and elapsed % 30 < 2:   # Fenster gerade begonnen, noch kein Stand
+            end, elapsed = cur - 1, 30
+        confidence = min(1.0, elapsed / NOW_FULL_MINUTES)
+    else:
+        hour, elapsed = hour - 1, 60
+        end = hour * 2 + 1
+        confidence = NOW_MIN_MINUTES / NOW_FULL_MINUTES
+    first = hour * 2
+    if first < 1 or end < first or act_cum[end] is None or act_cum[first - 1] is None:
+        return None
+    actual = max(0.0, act_cum[end] - act_cum[first - 1])
+    expected = adj[first] * min(1.0, elapsed / 30) + adj[first + 1] * max(0.0, (elapsed - 30) / 30)
+    if expected < NOW_MIN_KWH:
+        return None
+    if limited and actual < expected and any(limited[first : first + 2]):
+        return None   # abgeregelt: das liegt nicht am Wetter
+    ratio = _clip(actual / expected, NOW_CLAMP)
+
+    now_cum = next((v for v in reversed(act_cum[: cur + 1]) if v is not None), 0.0)
+    frac = 1.0 - (minute_of_day % 30) / 30
+    values: list[float | None] = [None] * SLOTS
+    cum: list[float | None] = [None] * SLOTS
+    total = now_cum
+    for i in range(cur, SLOTS):
+        ahead = max(0.0, ((i + 0.5) * 30 - minute_of_day) / 60)
+        weight = NOW_STRENGTH * confidence * 0.5 ** (ahead / NOW_HALF_LIFE)
+        values[i] = adj[i] * (1.0 + (ratio - 1.0) * weight)
+        total += values[i] * (frac if i == cur else 1.0)
+        cum[i] = total
+    return Intraday(hour, elapsed, actual, expected, cur, values, cum, total - now_cum, total)

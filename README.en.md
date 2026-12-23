@@ -34,6 +34,18 @@ This English README is a full translation of the German one (not checked by nati
 - **Feedback and "Meine smarte Welt":** the *Settings* tab contains "Give feedback", "Request a feature", the list of all experimental features and the links to YouTube, Facebook, Instagram, TikTok, GitHub, blog, ticket system and "Support".
 - Multilingual (German, English, Dutch) in setup, entities and card.
 
+## New in 1.4.0
+
+**Correction from the current hour (experimental).** The manager compares what was generated in the running hour with what the adjusted forecast expected so far. The card shows the difference, and today's graph gets an "Updated" line for the rest of the day.
+
+- At most 80 % of the deviation is applied; half of that two hours ahead.
+- In the first 15 minutes of an hour the previous hour still counts, with less weight.
+- No correction if the forecast is too small, values are missing or curtailment is detected.
+- *Forecast* and *Adjusted*, learning and the overview tile stay unchanged.
+- Two new sensors: deviation of the current hour and today's updated forecast.
+
+Whether this makes the forecast more accurate has not been measured yet.
+
 ## New in 1.3.1
 
 - **Fixed:** In the *Electricity* chart the solar bar showed the total generation while battery charging was also drawn below. It now shows only solar power used directly in the house; the tooltip lists the generation.
@@ -159,7 +171,7 @@ All colors can be set per card (editor section "Colors" or YAML). Allowed: hex, 
 | `color_success`, `color_warning`, `color_error`, `color_info` | Status colors |
 | `color_row_icon`, `color_live_banner` | Icons, banner |
 | `color_solar`, `color_battery`, `color_grid`, `color_home` | Energy flow and statistics |
-| `color_forecast`, `color_forecast_adj` | Raw forecast, adjusted forecast |
+| `color_forecast`, `color_forecast_adj`, `color_forecast_live` | Raw forecast, adjusted forecast, updated forecast |
 | `color_icon_<category>` | Icon color per tab (`overview`, `strings`, `battery`, `stats`, `forecast`, `ksem`, `settings`) |
 
 ## Services
@@ -180,6 +192,7 @@ No Home Assistant events are fired. The Settings tab keeps a log of actions sinc
 | Grid balance today (feed-in minus import) | kWh | |
 | Battery efficiency (estimated) | % | experimental |
 | Solar forecast today / tomorrow, raw and adjusted; correction factor; accuracy (14 days), raw and adjusted | kWh, %, – | experimental, only with a forecast source; per selected string also adjusted forecast and factor |
+| Deviation of the current hour; today's updated solar forecast | kWh | experimental, only with a forecast source |
 | `ksem_*`: grid power, frequency, per phase voltage, current, power, import and export counter (only with a KSEM address) | W, Hz, V, A, kWh | unverified |
 
 If an input value is missing, the sensor is "unavailable" instead of 0. The value called "Energy Yield" in the official integration is **not** solar production; the manager therefore calculates it from the strings.
@@ -234,6 +247,7 @@ The *Settings* tab (gear) contains: app version, connection (found and disabled 
 
 | Version | Change |
 |---|---|
+| **1.4.0** | New (experimental): forecast correction from the deviation of the current hour, with graph line and two sensors. |
 | **1.3.1** | Fixed: electricity chart showed battery charging twice; axis labels and energy flow line. |
 | **1.3.0** | New (experimental): monthly and yearly values compared with the previous year in the *Statistics* tab. |
 | **1.2.0** | New (experimental): *Forecast* tab with Solcast and Forecast.Solar as a graph, per string and in total; daily comparison and learned adjustment for the next day; accuracy; source selectable in Settings; forecast sensors. Fixed: page jumped to the top; *Settings* tab could be missing. Improved: cards reconnect after the integration reloads. |

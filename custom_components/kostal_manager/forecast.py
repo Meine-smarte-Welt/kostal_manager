@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 7bfb0e83f541233b31663c168b93e5ce5328362d639c348be81994df3acb9799
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 169fcbe403176020986522ea3a96be9d0118d9ecd4b0f0bff7437102d6354886
 """Prognose von Solcast oder Forecast.Solar, Abgleich mit der Erzeugung und Lernen (experimentell).
 
 Der Kostal Manager ruft nichts im Netz ab. Er liest nur, was die beiden Integrationen schon geladen haben
@@ -607,6 +607,25 @@ class ForecastManager:
         self._save()
 
     # --- Ausgabe --------------------------------------------------------
+    def _add_intraday(self, day: dict[str, Any], adj: list[float], act: dict[str, Any] | None,
+                      mask: list[bool] | None, now: datetime) -> None:
+        """Nachgeführte Prognose aus der Abweichung der aktuellen Stunde (ergänzt, ändert nichts an ``adj``)."""
+        if not act or not act.get("cum"):
+            return
+        res = lrn.intraday(adj, act["cum"], now.hour * 60 + now.minute + now.second / 60, mask)
+        if res is None:
+            return
+        day["live"] = [None if v is None else round(v * 2, 3) for v in res.values]
+        day["live_cum"] = _r(res.cum, 3)
+        day["live_kwh"] = round(res.total, 2)
+        day["live_rest_kwh"] = round(res.remaining, 2)
+        day["hour"] = {
+            "from": res.hour, "minutes": res.minutes,
+            "act_kwh": round(res.actual, 2), "exp_kwh": round(res.expected, 2),
+            "diff_kwh": round(res.actual - res.expected, 2),
+            "diff_pct": round(100.0 * (res.actual / res.expected - 1.0), 1),
+        }
+
     def _series_data(self, key: str, now: datetime) -> dict[str, Any]:
         today, tomorrow = now.date(), now.date() + timedelta(days=1)
         learned, acc = self._learned(key, today)
@@ -643,6 +662,7 @@ class ForecastManager:
                 frac = 1.0 - ((now.minute % 30) + now.second / 60) / 30
                 slot = _slot_of(now)
                 day["remaining_kwh"] = round(sum(adj[slot + 1 :]) + adj[slot] * frac, 2)
+                self._add_intraday(day, adj, act, mask, now)
             out[name] = day
         out["learn"] = {
             "n": learned.n,
@@ -732,7 +752,7 @@ class ForecastManager:
             for name in ("today", "tomorrow"):
                 day = s.get(name)
                 if day:
-                    for f in ("fc", "adj", "p10", "p90", "act"):
+                    for f in ("fc", "adj", "p10", "p90", "act", "live", "live_cum"):
                         if f in day and day[f] is not None:
                             day[f] = day[f][lo:hi]
                     if "lim" in day:
@@ -808,6 +828,10 @@ class ForecastManager:
             return (data.get("today") or {}).get("adj_kwh")
         if what == "adj_tomorrow":
             return (data.get("tomorrow") or {}).get("adj_kwh")
+        if what == "now_today":
+            return (data.get("today") or {}).get("live_kwh")
+        if what == "hour_diff":
+            return ((data.get("today") or {}).get("hour") or {}).get("diff_kwh")
         if what == "factor":
             tm = data.get("tomorrow")
             learned, _ = self._learned(series_key, now.date())

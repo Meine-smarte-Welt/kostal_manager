@@ -212,6 +212,12 @@
       "forecast_3_factor": {
         "name": "String 3 correction factor"
       },
+      "forecast_sum_hour_diff": {
+        "name": "Deviation of the current hour"
+      },
+      "forecast_sum_now_today": {
+        "name": "Solar forecast today updated"
+      },
       "forecast_sum_rest_today": {
         "name": "Solar forecast rest of today"
       },

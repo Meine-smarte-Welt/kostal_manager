@@ -33,6 +33,18 @@ Karte und Sensoren für den Kostal PLENTICORE plus, aufgebaut auf der **offiziel
 - **Rückmeldung und „Meine smarte Welt“:** Im Tab *Einstellungen* stehen „Rückmeldung geben“, „Wunsch vorschlagen“, die Liste aller experimentellen Funktionen und die Links zu YouTube, Facebook, Instagram, TikTok, GitHub, Blog, Ticketsystem und „Unterstützen“.
 - Mehrsprachig (Deutsch, Englisch, Niederländisch) in Einrichtung, Entitäten und Karte.
 
+## Neu in 1.4.0
+
+**Nachführung aus der aktuellen Stunde (experimentell).** Der Manager vergleicht, was in der laufenden Stunde erzeugt wurde, mit dem, was die angepasste Prognose bis jetzt erwartet hat. Die Differenz steht als Wert in der Karte, und im Graphen von heute zeigt die Linie „Nachgeführt“ den restlichen Tag.
+
+- Höchstens 80 % der Abweichung werden übernommen; nach zwei Stunden Abstand noch die Hälfte davon.
+- In den ersten 15 Minuten einer Stunde zählt noch die abgelaufene Stunde, mit kleinerem Gewicht.
+- Keine Nachführung bei zu kleiner Prognose (Dämmerung), fehlenden Messwerten oder erkannter Abregelung.
+- *Prognose* und *Angepasst* bleiben unverändert, auch das Lernen und die Kachel in der Übersicht.
+- Zwei neue Sensoren: *Abweichung der aktuellen Stunde* und *Solarprognose heute nachgeführt*.
+
+Ob die Prognose dadurch genauer wird, ist noch nicht gemessen.
+
 ## Neu in 1.3.1
 
 - **Behoben:** Im Diagramm „Strom“ zeigte der Solar-Balken die gesamte Erzeugung, die Akkuladung stand zusätzlich darunter. Jetzt zeigt er nur den direkt im Haus verbrauchten Solarstrom. Die Erzeugung steht im Tooltip als „Solar erzeugt“.
@@ -158,7 +170,7 @@ Alle Farben sind pro Karte einstellbar (Editor-Bereich „Farben“ oder YAML). 
 | `color_success`, `color_warning`, `color_error`, `color_info` | Statusfarben |
 | `color_row_icon`, `color_live_banner` | Symbole, Banner |
 | `color_solar`, `color_battery`, `color_grid`, `color_home` | Energiefluss und Statistik |
-| `color_forecast`, `color_forecast_adj` | Prognose roh, Prognose angepasst |
+| `color_forecast`, `color_forecast_adj`, `color_forecast_live` | Prognose roh, Prognose angepasst, Prognose nachgeführt |
 | `color_icon_<kategorie>` | Symbolfarbe je Tab (`overview`, `strings`, `battery`, `stats`, `forecast`, `ksem`, `settings`) |
 
 ## Services
@@ -179,6 +191,7 @@ Es werden keine Home-Assistant-Ereignisse ausgelöst. Der Einstellungen-Tab füh
 | Netzbilanz heute (Einspeisung minus Bezug) | kWh | |
 | Batteriewirkungsgrad (geschätzt) | % | experimentell |
 | Solarprognose heute / morgen, roh und angepasst; Korrekturfaktor; Genauigkeit (14 Tage), roh und angepasst | kWh, %, – | experimentell, nur mit Prognose-Quelle; je gewähltem String zusätzlich angepasste Prognose und Faktor |
+| Abweichung der aktuellen Stunde; Solarprognose heute nachgeführt | kWh | experimentell, nur mit Prognose-Quelle |
 | `ksem_*`: Netzleistung, Frequenz, je Phase Spannung, Strom, Leistung, Zähler Bezug und Einspeisung (nur mit KSEM-Adresse) | W, Hz, V, A, kWh | ungeprüft |
 
 Ist ein Eingangswert nicht vorhanden, ist der Sensor „nicht verfügbar“ statt 0. Der in der offiziellen Integration „Energy Yield“ genannte Wert ist **nicht** die Solarproduktion; der Manager rechnet sie deshalb aus den Strings.
@@ -234,6 +247,7 @@ Der Tab *Einstellungen* (Zahnrad) enthält: App-Version, Verbindung (gefundene u
 
 | Version | Änderung |
 |---|---|
+| **1.4.0** | Neu (experimentell): Nachführung der Prognose aus der Abweichung der aktuellen Stunde, mit Linie im Graphen und zwei Sensoren. |
 | **1.3.1** | Behoben: Stromdiagramm zählte die Akkuladung im Solar-Balken doppelt; Achsenbeschriftung und Linie im Energiefluss. |
 | **1.3.0** | Neu (experimentell): Monats- und Jahreswerte mit Vorjahresvergleich im Tab *Statistik*. |
 | **1.2.0** | Neu (experimentell): Tab *Prognose* mit Solcast und Forecast.Solar als Graph, je String und in Summe; Tagesabgleich und gelernte Anpassung für den nächsten Tag; Genauigkeit; Quelle in den Einstellungen wählbar; Prognose-Sensoren. Behoben: Seite sprang nach oben; Tab *Einstellungen* konnte fehlen. Verbessert: Karten verbinden sich nach Neuladen der Integration wieder. |
@@ -248,12 +262,12 @@ Die `.py`-, `.js`- und `.yaml`-Dateien tragen in Zeile 1 ihre SHA-256-Prüfsumme
 | Datei | SHA-256 |
 |---|---|
 | `hacs.json` | `d448c6dd7a98d8741a9fdcf500def761d4824c3b18c4a269246616f0c4f27a79` |
-| `custom_components/kostal_manager/manifest.json` | `23c643c4d636a3407032d3bcac81f855c1f303672acd3d10b6b8d24d07ffc8ab` |
-| `custom_components/kostal_manager/strings.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
+| `custom_components/kostal_manager/manifest.json` | `e1b5c068c80b9b1028dd09a326b9cc755f58c6758ce612dffccf7254ca2eb718` |
+| `custom_components/kostal_manager/strings.json` | `df3a940f9b298dc18770a4e0bf0d33bbef4cb63a668c489b9b2937b58b48d34e` |
 | `custom_components/kostal_manager/icons.json` | `ec9720e4d2be322a2f1a8cd5485d2360bc97dce15ef0f896686b679507b9427e` |
-| `custom_components/kostal_manager/translations/de.json` | `e71cf68f238f97b2fda366e1fc326ce54d3c797a4a829fd8cfe1d808b6aedcae` |
-| `custom_components/kostal_manager/translations/en.json` | `bac63b7c0fa435fd55c143dce5c204b61eefbf1aac7cdf276ca8cd83fef01453` |
-| `custom_components/kostal_manager/translations/nl.json` | `574135413f50638ec8a14e553fc60093cfc016babdb4b0db2286867a6b007022` |
+| `custom_components/kostal_manager/translations/de.json` | `df3a940f9b298dc18770a4e0bf0d33bbef4cb63a668c489b9b2937b58b48d34e` |
+| `custom_components/kostal_manager/translations/en.json` | `e579c48e0bc165f6ebf22de57dc5bdab49e8da77c9f9f5d69ac5294520e7e578` |
+| `custom_components/kostal_manager/translations/nl.json` | `126f58db5132f6e943c478b486fa8dfa74b4e4820928e7a14eab366a242edb9b` |
 
 ## Lizenz
 

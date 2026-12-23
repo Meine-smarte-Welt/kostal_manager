@@ -34,6 +34,18 @@ Deze Nederlandse README is een volledige vertaling van de Duitse (niet gecontrol
 - **Feedback en "Meine smarte Welt":** de tab *Instellingen* bevat "Feedback geven", "Wens voorstellen", de lijst van alle experimentele functies en de links naar YouTube, Facebook, Instagram, TikTok, GitHub, blog, ticketsysteem en "Steunen".
 - Meertalig (Duits, Engels, Nederlands) in installatie, entiteiten en kaart.
 
+## Nieuw in 1.4.0
+
+**Bijsturen met het huidige uur (experimenteel).** De manager vergelijkt de opwek in het lopende uur met wat de aangepaste voorspelling tot nu toe verwachtte. De kaart toont het verschil en de grafiek van vandaag krijgt een lijn "Bijgestuurd" voor de rest van de dag.
+
+- Maximaal 80 % van de afwijking wordt overgenomen; twee uur vooruit nog de helft daarvan.
+- In de eerste 15 minuten van een uur telt het vorige uur nog, met minder gewicht.
+- Niet bijsturen bij een te kleine voorspelling, ontbrekende waarden of herkende afregeling.
+- *Voorspelling*, *Aangepast*, het leren en de tegel in het overzicht blijven gelijk.
+- Twee nieuwe sensoren: afwijking van het huidige uur en bijgestuurde voorspelling vandaag.
+
+Of de voorspelling hierdoor nauwkeuriger wordt, is nog niet gemeten.
+
 ## Nieuw in 1.3.1
 
 - **Opgelost:** In de grafiek *Stroom* toonde de zonnebalk de totale opwek, terwijl het laden van de batterij ook eronder stond. Nu toont hij alleen de direct in huis gebruikte zonnestroom; de tooltip toont de opwek.
@@ -159,7 +171,7 @@ Alle kleuren zijn per kaart in te stellen (editorgedeelte "Kleuren" of YAML). To
 | `color_success`, `color_warning`, `color_error`, `color_info` | Statuskleuren |
 | `color_row_icon`, `color_live_banner` | Pictogrammen, banner |
 | `color_solar`, `color_battery`, `color_grid`, `color_home` | Energiestroom en statistiek |
-| `color_forecast`, `color_forecast_adj` | Voorspelling ruw, voorspelling aangepast |
+| `color_forecast`, `color_forecast_adj`, `color_forecast_live` | Voorspelling ruw, voorspelling aangepast, bijgestuurde voorspelling |
 | `color_icon_<categorie>` | Pictogramkleur per tab (`overview`, `strings`, `battery`, `stats`, `forecast`, `ksem`, `settings`) |
 
 ## Services
@@ -180,6 +192,7 @@ Er worden geen Home Assistant-gebeurtenissen afgevuurd. De tab Instellingen houd
 | Netsaldo vandaag (teruglevering min afname) | kWh | |
 | Batterijrendement (geschat) | % | experimenteel |
 | Zonnevoorspelling vandaag / morgen, ruw en aangepast; correctiefactor; nauwkeurigheid (14 dagen), ruw en aangepast | kWh, %, – | experimenteel, alleen met voorspellingsbron; per gekozen string ook aangepaste voorspelling en factor |
+| Afwijking van het huidige uur; bijgestuurde zonnevoorspelling vandaag | kWh | experimenteel, alleen met voorspellingsbron |
 | `ksem_*`: netvermogen, frequentie, per fase spanning, stroom, vermogen, teller afname en teruglevering (alleen met KSEM-adres) | W, Hz, V, A, kWh | niet gecontroleerd |
 
 Ontbreekt een invoerwaarde, dan is de sensor "niet beschikbaar" in plaats van 0. De waarde "Energy Yield" in de officiële integratie is **niet** de zonneproductie; de manager berekent die daarom uit de strings.
@@ -234,6 +247,7 @@ De tab *Instellingen* (tandwiel) bevat: app-versie, verbinding (gevonden en uitg
 
 | Versie | Wijziging |
 |---|---|
+| **1.4.0** | Nieuw (experimenteel): voorspelling bijsturen met de afwijking van het huidige uur, met grafieklijn en twee sensoren. |
 | **1.3.1** | Opgelost: stroomgrafiek toonde het laden dubbel; aslabels en lijn in de energiestroom. |
 | **1.3.0** | Nieuw (experimenteel): maand- en jaarwaarden vergeleken met het vorige jaar in het tabblad *Statistiek*. |
 | **1.2.0** | Nieuw (experimenteel): tab *Voorspelling* met Solcast en Forecast.Solar als grafiek, per string en totaal; dagvergelijking en geleerde aanpassing voor de volgende dag; nauwkeurigheid; bron te kiezen in Instellingen; voorspellingssensoren. Opgelost: pagina sprong omhoog; tab *Instellingen* kon ontbreken. Verbeterd: kaarten verbinden zich opnieuw na herladen van de integratie. |

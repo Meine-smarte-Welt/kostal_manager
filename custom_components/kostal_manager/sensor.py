@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 3d414a971325296e7e6a84ac5e06bbc6b308c10722933458eebf54feecd1fe7c
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): bcfb7883ae595207a1987c0cf8117075647a49cc4940e9c473181973c048e951
 """Abgeleitete Sensoren (und optional KSEM-Messwerte)."""
 from __future__ import annotations
 
@@ -69,6 +69,8 @@ FORECAST: list[tuple[str, str, Any, Any, Any, str, str | None]] = [
     ("sum_accuracy", "forecast", PERCENTAGE, None, MEAS, "mdi:target", "forecast_learning"),
     ("sum_accuracy_adj", "forecast", PERCENTAGE, None, MEAS, "mdi:target-variant", "forecast_learning"),
     ("sum_factor", "forecast", None, None, MEAS, "mdi:scale-balance", "forecast_learning"),
+    ("sum_hour_diff", "forecast", FORECAST_KWH, ENERGY, None, "mdi:plus-minus-variant", "forecast_intraday"),
+    ("sum_now_today", "forecast", FORECAST_KWH, ENERGY, None, "mdi:clock-fast", "forecast_intraday"),
     ("sum_rest_today", "forecast", FORECAST_KWH, ENERGY, None, "mdi:weather-sunset-down", "forecast_tile"),
     ("sum_rating_ratio", "forecast", PERCENTAGE, None, MEAS, "mdi:percent-outline", "forecast_advice"),
     ("sum_rating", "forecast", None, SensorDeviceClass.ENUM, None, "mdi:battery-alert-variant-outline", "forecast_advice"),
